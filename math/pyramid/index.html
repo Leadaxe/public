@@ -171,7 +171,7 @@ const T=[
 
 /* ---------- проекция ---------- */
 const VIEW0={yaw:-.28,pitch:.48};let yaw=VIEW0.yaw,pitch=VIEW0.pitch;
-const all3=Object.values(V),mid=[0,1,2].map(i=>(Math.min(...all3.map(p=>p[i]))+Math.max(...all3.map(p=>p[i])))/2);
+const all3=Object.values(V),mid=V.G; /* центр вращения — точка G */
 let SC=1,CX=0,CY=0;
 function proj(p){const q=sub(p,mid),c=Math.cos(yaw),s=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
  const x1=q[0]*c-q[1]*s,y1=q[0]*s+q[1]*c,z2=y1*sp+q[2]*cp;return[CX+x1*SC,CY-z2*SC]}

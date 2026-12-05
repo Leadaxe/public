@@ -98,3 +98,36 @@ table.tm td a{margin-right:8px;font:500 13px "JetBrains Mono",monospace}
 .tw{overflow-x:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media print{.tools,.nav,.dots,.bar,.hud,.figctl{display:none}}
+/* v3: подсказки, теория, баллы, выносной чертёж, разминка, тест, конспект */
+.step h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px}
+.pt{margin-left:auto;font:500 12px "JetBrains Mono",monospace;font-style:normal;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:1px 9px;white-space:nowrap}
+.pt.g{border-color:var(--grn);color:var(--grn);background:var(--gbg)}.pt.y{border-color:var(--brn);color:var(--brn);background:var(--ybg)}.pt.r{border-color:var(--red);color:var(--red);background:var(--rbg)}
+.help{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}
+.help button{min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer}
+.help button i{font:500 11px "JetBrains Mono",monospace;font-style:normal;color:var(--mute);margin-left:6px}
+.help .hintb{border-color:var(--brn);color:var(--brn)}.help .thb{border-color:var(--acc);color:var(--acc)}.help .thb[aria-expanded=true]{background:var(--qbg)}
+.hints{margin:10px 0 0;padding:8px 14px 8px 34px;background:var(--ybg);border:1px solid var(--brn);border-radius:8px;font-size:15.5px}.hints li{margin:3px 0}
+.theory{margin-top:10px;display:grid;gap:8px}
+.th{background:var(--qbg);border-radius:8px;padding:10px 14px;font-size:15.5px}.th>b{display:block;font:500 12px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin-bottom:2px}
+.th p{margin:4px 0}.th ul{margin:4px 0;padding-left:20px}
+.opts.sm{gap:6px}.opts.sm button{min-height:38px;padding:6px 12px;font-size:15px}
+.opts button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.x .inp{margin:8px 0}.x .inp input{font-size:16px;min-height:38px}.x .reveal{min-height:38px;font-size:15px}.sa{margin:6px 0 0}
+.inset{margin-top:10px;border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
+.inset[hidden]{display:none}
+.inset .it{font:500 12px "JetBrains Mono",monospace;color:var(--acc);letter-spacing:.04em;padding:8px 14px 0}
+.inset svg{width:100%;height:auto;display:block}
+.wq{margin-top:10px}
+.clock{position:sticky;top:8px;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:14px 0}
+.clock #clock{font-size:22px;color:var(--hi)}.clock #cnt{color:var(--mute);font-size:12px;flex:1}.clock.off #clock{color:var(--grn);font-size:14px}
+.clock button,.btn{min-height:40px;padding:0 16px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#fff;font:500 15px Inter,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn{background:var(--card);color:var(--ink);border-color:var(--line)}
+#sheet{display:none}
+@media print{
+ body.sheet-on>.band{display:none}
+ body.sheet-on #sheet{display:block;font:11pt/1.4 Georgia,serif;color:#000;padding:0}
+ #sheet h1{font-size:18pt;margin:0 0 2pt}#sheet h2{font-size:12pt;margin:10pt 0 3pt;display:block}#sheet .sm{font-size:9pt;color:#444;margin:0}
+ #sheet table{width:100%;border-collapse:collapse;font-size:9.5pt}#sheet th,#sheet td{border:.5pt solid #888;padding:2pt 4pt;text-align:left;vertical-align:top}
+ #sheet ul,#sheet ol{margin:2pt 0;padding-left:16pt}#sheet li{margin:1pt 0}#sheet p{margin:2pt 0}
+}
+table.tm td a{white-space:nowrap;display:inline-block}

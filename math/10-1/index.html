@@ -6,15 +6,15 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 3 27h26z' fill='none' stroke='%231d2bd8' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M9 19h14' stroke='%23e2461b' stroke-width='2.5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="engine.css?v=2">
+<link rel="stylesheet" href="engine.css?v=3">
 </head><body>
 <div class="band">
 <div class="crumbs"><a href="../../">LX</a> / math / 10-1</div>
 <h1>Математика, 10 класс: итоги I полугодия</h1>
-<div class="chips"><span class="chip">Геометрия + алгебра</span><span class="chip">6 больших задач</span><span class="chip">85 шагов</span><span class="chip">28 тем</span><span class="chip">Самопроверка с баллами</span></div>
+<div class="chips"><span class="chip">Геометрия + алгебра</span><span class="chip">6 больших задач</span><span class="chip">85 шагов</span><span class="chip">28 тем</span><span class="chip">Баллы, повторение ошибок, итоговый тест</span></div>
 <div class="text">
-<p>Это курс повторения и самопроверки. В нём шесть олимпиадных задач начального уровня, и каждая разобрана по шагам. На каждом шаге сначала отвечаешь сама: выбираешь вариант, вводишь число, вращаешь чертёж или двигаешь точку. Потом открываются решение, наблюдение, типичная ловушка, популярный ход и похожая задача.</p>
-<div class="ask"><b>Как проходить.</b> Одна задача занимает 30–40 минут. Сначала попробуй решить её на бумаге, потом иди по шагам. Балл даётся за ответ с первой попытки. Внизу этой страницы — карта тем: по ней видно, что уже усвоено, а что стоит повторить.</div>
+<p>Это курс повторения и самопроверки. В нём шесть олимпиадных задач начального уровня, и каждая разобрана по шагам. На каждом шаге сначала отвечаешь сама: выбираешь вариант, вводишь число, вращаешь чертёж или двигаешь точку. Потом открываются решение, наблюдение, типичная ловушка, популярный ход и похожая задача, которую тоже можно решить с проверкой.</p>
+<div class="ask"><b>Как проходить.</b> Одна задача занимает 30–40 минут: короткая разминка, потом шаги. За шаг даётся до 3 баллов; подсказка или неверная попытка снимают по одному, а кнопка «Теория» бесплатна. Шаги с ошибками попадают в «Работу над ошибками» и возвращаются через день, три дня и неделю. В конце пройди итоговый тест. Конспект каждой задачи можно распечатать.</div>
 </div>
 
 <h2><span class="n">01</span>Твой результат</h2>
@@ -24,21 +24,24 @@
 <h2><span class="n">02</span>Задачи</h2>
 <div class="cards" id="cards"></div>
 
-<h2><span class="n">03</span>Карта тем</h2>
-<p class="note text">Каждая тема проверяется в одном или нескольких шагах. Статус считается по твоим ответам: «усвоено» — все шаги по теме решены с первой попытки, «повторить» — были ошибки.</p>
+<h2><span class="n">03</span>Повторение и проверка</h2>
+<div class="cards" id="extra"></div>
+
+<h2><span class="n">04</span>Карта тем</h2>
+<p class="note text">Каждая тема проверяется в одном или нескольких шагах. Статус считается по твоим ответам: «усвоено» — все шаги по теме решены без подсказок и ошибок, «повторить» — были подсказки или ошибки.</p>
 <div class="tw"><table class="tm" id="tm"></table></div>
 
-<h2><span class="n">04</span>Что повторить</h2>
+<h2><span class="n">05</span>Что повторить</h2>
 <div class="text" id="todo"></div>
 
 <div class="text">
-<h2><span class="n">05</span>О курсе</h2>
+<h2><span class="n">06</span>О курсе</h2>
 <p class="note">Геометрия собрана по программе учебника Атанасяна: аксиомы, параллельность, тетраэдр и параллелепипед, сечения, перпендикулярность. По алгебре взято объединение тем основных учебников: корни и степени, функции, иррациональные уравнения, тригонометрия. Если какую-то тему в школе ещё не проходили, её шаги можно пропустить. Прогресс хранится только в этом браузере.</p>
 <div class="nav"><button id="wipe">Сбросить весь прогресс</button></div>
 </div>
 <footer><span>LX · math / 10-1</span><span>подготовка к итогам I полугодия, 10 класс</span></footer>
 </div>
-<script src="engine.js?v=2"></script>
+<script src="engine.js?v=3"></script>
 <script>
 {
 /* тема → разборы, где она проверяется (сверяется скриптом lint.js) */
@@ -47,23 +50,27 @@ const STEPS={"1": 14, "2": 14, "3": 14, "4": 14, "5": 14, "6": 15};
 const DESC={'1':'Сечение куба через три точки: следы, параллельные грани, отношения, периметр и площадь.','2':'Сечение, параллельное двум скрещивающимся рёбрам. Прямоугольник в правильном тетраэдре и задача на максимум.','3':'Пирамида с ребром, перпендикулярным основанию: все углы и расстояния первого полугодия.','4':'Число с кубическими корнями, иррациональное уравнение и неравенство, параметр на графике, обратная функция.','5':'Уравнение через формулу приведения и замену, отбор корней, множество значений, чётность и период.','6':'Плоскость через две точки параллельно диагонали основания: след, отношения на рёбрах, параметр и теорема Менелая.'};
 const {TOPICS,LESSONS,KEY,load}=Course,$=id=>document.getElementById(id);
 function render(){
- const S=load();
- let n=0,d=0,f=0;
- $('cards').innerHTML=LESSONS.map(l=>{const s=S[l.id]||{};n+=s.n||0;d+=s.done||0;f+=s.first||0;
-  const st=!s.n||!s.done?'<span class="pill">не начато</span>':s.done<s.n?`<span class="pill y">пройдено ${s.done} из ${s.n}</span>`:`<span class="pill ${s.first/s.n>=.85?'g':s.first/s.n>=.6?'y':'r'}">${s.first} из ${s.n} с первой попытки</span>`;
-  return`<a class="card" href="${l.id}/"><div class="k">Задача ${l.id} · ${l.kind}</div><h3>${l.title}</h3><p>${DESC[l.id]}</p><div class="st">${st}</div></a>`}).join('');
+ const S=load();let d=0,f=0,p=0;
  const total=LESSONS.reduce((a,l)=>a+(STEPS[l.id]||0),0);
- $('score').innerHTML=`<div><b>${f}</b><span>баллов · ответы с первой попытки</span></div><div><b>${d}</b><span>шагов пройдено из ${total}</span></div><div><b>${LESSONS.filter(l=>{const s=S[l.id]||{};return s.n&&s.done===s.n}).length}</b><span>задач завершено из ${LESSONS.length}</span></div>`;
+ $('cards').innerHTML=LESSONS.map(l=>{const s=S[l.id]||{};d+=s.done||0;f+=s.first||0;p+=s.pts||0;const n=STEPS[l.id]||s.n||0,r=s.max?s.pts/s.max:0;
+  const st=!s.done?'<span class="pill">не начато</span>':s.done<n?`<span class="pill y">пройдено ${s.done} из ${n} · ${s.pts||0} б.</span>`:`<span class="pill ${r>=.85?'g':r>=.6?'y':'r'}">${s.pts} из ${s.max} баллов</span>`;
+  return`<a class="card" href="${l.id}/"><div class="k">Задача ${l.id} · ${l.kind}</div><h3>${l.title}</h3><p>${DESC[l.id]}</p><div class="st">${st}</div></a>`}).join('');
+ const dc=Course.dueCount(),t=S.test;
+ $('extra').innerHTML=`<a class="card" href="review/"><div class="k">Повторение</div><h3>Работа над ошибками</h3><p>Похожие задачи по шагам, где была ошибка или подсказка: через день, три дня и неделю.</p><div class="st">${dc.due?`<span class="pill r">пора повторить: ${dc.due}</span>`:dc.all?'<span class="pill g">на сегодня всё повторено</span>':'<span class="pill">пока пусто</span>'}</div></a>`+
+  `<a class="card" href="test/"><div class="k">Репетиция контрольной</div><h3>Итоговый тест</h3><p>22 коротких вопроса по всем темам, 20 минут, без подсказок.</p><div class="st">${t&&t.n?`<span class="pill ${t.score/t.n>=.85?'g':t.score/t.n>=.65?'y':'r'}">последний результат: ${t.score} из ${t.n}</span>`:'<span class="pill">не пройден</span>'}</div></a>`;
+ $('score').innerHTML=`<div><b>${p}</b><span>баллов из ${3*total}</span></div><div><b>${d}</b><span>шагов пройдено из ${total}</span></div><div><b>${LESSONS.filter(l=>{const s=S[l.id]||{};return s.done&&s.done>=(STEPS[l.id]||s.n)}).length}</b><span>задач завершено из ${LESSONS.length}</span></div>`;
  $('bar').style.width=(total?d/total*100:0)+'%';
  const stat={},weak=[];
  for(const t in TOPICS){let a={n:0,d:0,f:0};for(const l of LESSONS){const o=((S[l.id]||{}).topics||{})[t];if(o){a.n+=o.n;a.d+=o.d;a.f+=o.f}}stat[t]=a;if(a.d&&a.f<a.d)weak.push(t)}
+ const tw=(t&&t.weak)||[];
  const row=t=>{const a=stat[t],ls=MAP[t]||[];
   const pill=!a.d?'<span class="pill">не проверено</span>':a.f<a.d?`<span class="pill r">повторить · ${a.f} из ${a.d}</span>`:a.d<a.n?`<span class="pill y">в процессе · ${a.d} из ${a.n}</span>`:`<span class="pill g">усвоено · ${a.f} из ${a.n}</span>`;
-  return`<tr><td>${TOPICS[t][0]}</td><td>${ls.map(i=>`<a href="${i}/">задача ${i}</a>`).join('')}</td><td>${pill}</td></tr>`};
+  return`<tr><td>${TOPICS[t][0]}</td><td>${ls.map(i=>`<a href="${i}/">задача ${i}</a>`).join('')}</td><td>${pill}${tw.includes(t)?' <span class="pill r">ошибка в тесте</span>':''}</td></tr>`};
  const sec=(k,name)=>`<tr><th colspan="3">${name}</th></tr>`+Object.keys(TOPICS).filter(t=>TOPICS[t][1]===k).map(row).join('');
  $('tm').innerHTML='<tr><th>Тема</th><th>Где проверяется</th><th>Статус</th></tr>'+sec('g','Геометрия')+sec('a','Алгебра');
- $('todo').innerHTML=!d?'<p>Пока нет данных. Начни с задачи 1 — после первых ответов здесь появится список тем, к которым стоит вернуться.</p>':
-  weak.length?`<p>В этих темах были ошибки или подсказки. Вернись к шагам с жёлтой отметкой и реши похожие задачи:</p><ul>${weak.map(t=>`<li>${TOPICS[t][0]} — ${(MAP[t]||[]).map(i=>`<a href="${i}/">задача ${i}</a>`).join(', ')}</li>`).join('')}</ul>`:
+ const allWeak=[...new Set([...weak,...tw])];
+ $('todo').innerHTML=!d&&!tw.length?'<p>Пока нет данных. Начни с задачи 1 — после первых ответов здесь появится список тем, к которым стоит вернуться.</p>':
+  allWeak.length?`<p>В этих темах были ошибки или подсказки. Открой шаги с жёлтой отметкой, загляни в «Теорию» и реши задачи из <a href="review/">работы над ошибками</a>:</p><ul>${allWeak.map(t=>`<li>${TOPICS[t][0]} — ${(MAP[t]||[]).map(i=>`<a href="${i}/">задача ${i}</a>`).join(', ')}</li>`).join('')}</ul>`:
   '<p>Ошибок пока нет ни в одной проверенной теме. Так держать.</p>';
 }
 $('wipe').onclick=()=>{if(confirm('Удалить все ответы и баллы курса в этом браузере?')){try{localStorage.removeItem(KEY)}catch(e){}render()}};

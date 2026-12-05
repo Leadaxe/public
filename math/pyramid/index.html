@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сечение пирамиды: учебный разбор</title>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: спокойный учебный разбор для ученицы 10 класса. IDEA: рабочая тетрадь — вопрос, подумай, открой ответ.
+   PICTURE: чертёж пирамиды растёт шаг за шагом; новое построение появляется после ответа и выделено.
+   COLOUR and TYPE: белый, чернила, ультрамарин, оранжевый для текущего шага; Spectral + Inter.
+   LAYOUT: условие, вопрос задачи, интерактивное решение (чертёж, вопрос шага, ответ), ответы, теорема Менелая. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#e8e8ef);--mute:light-dark(#8a8e99,#7d8094);--acc:light-dark(#1d2bd8,#8f99ff);--hi:light-dark(#e2461b,#ff8a5c);--sec:light-dark(#d85a30,#f0997b);--grn:light-dark(#0f8a63,#5dcaa5);--brn:light-dark(#a8650f,#efb050);--line:light-dark(#d9dbe3,#2a2c3c);--card:light-dark(#f5f6fa,#161828);--qbg:light-dark(#eef0ff,#1b1f3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:900px;margin:0 auto}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:500;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(28px,5vw,42px);margin:0 0 8px}h2{font-size:27px;margin:44px 0 12px}
+svg{width:100%;height:auto;display:block}
+.note{color:var(--mute);font-size:15px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="band">
+<h1>Сечение пирамиды: учебный разбор</h1>
+<p class="note">Стереометрия, 10 класс, первая четверть. Олимпиадная задача начального уровня.</p>
+
+<style>
+.task{border-left:4px solid var(--acc);padding:4px 0 4px 18px;margin:20px 0}
+.task ol{padding-left:22px;margin:8px 0}.task li{margin:4px 0}
+.ask{background:var(--qbg);border-radius:12px;padding:14px 18px}
+</style>
+<h2>Задача</h2>
+<div class="task">
+<p>Основание пирамиды SABCD — параллелограмм ABCD, O — точка пересечения его диагоналей. На ребре SC взята точка M, причём SM : MC = 2 : 1. Через точки A и M проведена плоскость α, параллельная диагонали BD.</p>
+<ol type="а">
+<li>Постройте сечение пирамиды плоскостью α и обоснуйте построение.</li>
+<li>В каком отношении плоскость α делит ребро SB (считая от вершины S)?</li>
+<li>Плоскость α пересекает рёбра SB и SD в точках K и N. Найдите KN, если BD = 10.</li>
+<li>При каком отношении SM : MC плоскость через A и M, параллельная BD, пройдёт через середину ребра SB?</li>
+</ol>
+</div>
+<div class="ask"><b>Прежде чем открывать решение:</b> сделай свой чертёж и попробуй ответить хотя бы на пункт (а). Потом иди по шагам: на каждом шаге сначала вопрос, ответ открывается кнопкой.</div>
+
+<style>
+.stage{border:1px solid var(--line);border-radius:12px;padding:8px;margin-top:16px}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 6px}
+.dots button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer}
+.dots button.on{background:var(--hi);border-color:var(--hi);color:#fff}
+.dots button.done{border-color:var(--grn);color:var(--grn)}
+.step{background:var(--card);border-radius:12px;padding:16px 18px;margin-top:8px}
+.step h3{margin:0 0 8px;font:500 19px Inter,sans-serif}.step h3 span{color:var(--hi)}
+.q{background:var(--qbg);border-radius:8px;padding:10px 14px;margin:8px 0}
+.q b,.a b.lbl{display:block;font-size:13px;letter-spacing:.02em;color:var(--acc)}
+.a{border-left:3px solid var(--grn);padding:4px 0 4px 14px;margin:10px 0 4px}.a b.lbl{color:var(--grn)}
+.nav{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.nav button,.reveal{min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 16px Inter,sans-serif;cursor:pointer}
+.reveal{background:var(--grn);border-color:var(--grn);color:#fff;margin-top:6px}
+.nav button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.nav button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+<h2>Решение по шагам</h2>
+<div class="stage"><svg id="fig" viewBox="20 60 640 430" aria-label="Чертёж пирамиды SABCD по шагам"></svg></div>
+<div class="dots" id="dots"></div>
+<div class="step" id="txt"></div>
+<div class="nav"><button id="prev">← Назад</button><button id="next" class="pri">Далее →</button><button id="all">Весь чертёж</button></div>
+<p class="note">Новое построение появляется на чертеже после того, как откроешь ответ, и выделено оранжевым. Сплошные линии — видимые, пунктир — невидимые и вспомогательные. Стрелки ← → на клавиатуре листают шаги.</p>
+
+<style>details{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-top:12px}summary{cursor:pointer;font-weight:500;min-height:28px}</style>
+<h2>Ответы</h2>
+<details><summary>Показать ответы ко всем пунктам</summary>
+<p>а) Сечение — четырёхугольник AKMN, где K и N — точки пересечения прямых MX и MY с рёбрами SB и SD (X, Y — точки пересечения прямой l ∥ BD через A с прямыми CB и CD).<br>б) SK : KB = 4 : 1.<br>в) KN = 8.<br>г) SM : MC = 1 : 2 (в общем случае SK : KB = 2 · SM : MC).</p>
+</details>
+
+<h2>Для продвинутых: теорема Менелая</h2>
+<p>Если прямая пересекает стороны треугольника ABC (или их продолжения) в точках C₁ (на AB), A₁ (на BC) и B₁ (на CA), то</p>
+<p style="font-family:Spectral,serif;font-size:21px;text-align:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px">(AC₁ / C₁B) · (BA₁ / A₁C) · (CB₁ / B₁A) = 1</p>
+<p>Обходим треугольник по кругу: A → C₁ → B → A₁ → C → B₁ → A. Каждое отношение — «от вершины до точки» делённое на «от точки до следующей вершины».</p>
+<p><b>Доказательство.</b> Через C проводим прямую, параллельную AB, до пересечения с секущей в точке K. △A₁BC₁ ~ △A₁CK (вертикальные углы при A₁ и накрест лежащие при B и C), откуда BA₁/A₁C = BC₁/CK. △B₁AC₁ ~ △B₁CK (вертикальные углы при B₁ и накрест лежащие при A и C), откуда CB₁/B₁A = CK/AC₁. Подставляем: (AC₁/C₁B)·(BC₁/CK)·(CK/AC₁) = 1.</p>
+<div class="q"><b>Вопрос</b>Решите пункт (б) одной строкой с помощью теоремы Менелая.</div>
+<details><summary>Ответ</summary><p>△SBC и прямая X–K–M: (SK/KB)·(BX/XC)·(CM/MS) = (SK/KB)·½·½ = 1, значит SK : KB = 4 : 1.</p></details>
+</div>
+
+<script>
+{
+const P={S:[330,90],A:[180,380],B:[410,380],C:[510,300],D:[280,300],O:[345,340],M:[450,230],G:[342,290],K:[394,322],N:[290,258],X:[310,460],Y:[50,300],Pp:[480,265],Q:[380,345]};
+const L={S:[330,78],A:[170,402],B:[424,398],C:[524,306],D:[276,320],M:[466,226],K:[410,318],N:[276,250],G:[360,284],O:[350,362],X:[294,476],Y:[50,288],Pp:[496,262],Q:[366,342]};
+const name=k=>k==='Pp'?'P':k;
+const seg=(a,b,s,o={})=>({t:'l',a:P[a],b:P[b],s,...o});
+const E=[
+ seg('S','A',0),seg('S','B',0),seg('S','C',0),seg('A','B',0),seg('B','C',0),
+ seg('A','D',0,{d:1}),seg('D','C',0,{d:1}),seg('S','D',0,{d:1}),
+ ...['S','A','B','C','D','M'].map(k=>({t:'p',k,s:0})),
+ seg('A','C',1,{d:2,c:'mute'}),seg('B','D',1,{d:2,c:'mute'}),{t:'p',k:'O',s:1},
+ {t:'l',a:[34,290],b:[326,470],s:2,c:'acc',w:2},{t:'lab',x:70,y:334,txt:'l',s:2,c:'acc'},
+ seg('B','X',3,{d:2,c:'mute'}),seg('D','Y',3,{d:2,c:'mute'}),{t:'p',k:'X',s:3},{t:'p',k:'Y',s:3},
+ seg('K','X',4,{c:'acc'}),seg('M','K',4,{c:'acc'}),{t:'p',k:'K',s:4},
+ seg('N','Y',5,{c:'acc',d:1}),seg('M','N',5,{c:'acc',d:1}),{t:'p',k:'N',s:5},
+ {t:'poly',pts:['A','K','M','N'],s:6},seg('A','K',6,{c:'sec',w:2.2}),seg('K','M',6,{c:'sec',w:2.2}),seg('M','N',6,{c:'sec',d:1,w:1.6}),seg('N','A',6,{c:'sec',d:1,w:1.6}),
+ seg('S','O',7,{d:2,c:'mute'}),seg('A','M',7,{d:2,c:'sec'}),seg('K','N',7,{d:2,c:'sec'}),{t:'p',k:'G',s:7},
+ seg('O','Pp',8,{d:1,c:'grn',w:2}),{t:'p',k:'Pp',s:8},
+ seg('S','M',9,{c:'hi',w:4,only:1}),seg('M','Pp',9,{c:'grn',w:4,only:1}),seg('S','G',9,{c:'hi',w:4,only:1}),seg('G','O',9,{c:'grn',w:4,only:1}),
+ seg('K','N',10,{c:'hi',w:4,only:1}),seg('B','D',10,{c:'grn',w:4,only:1}),
+ seg('B','Q',11,{c:'brn',w:2}),{t:'p',k:'Q',s:11},
+ seg('S','K',12,{c:'hi',w:4,only:1}),seg('K','B',12,{c:'grn',w:4,only:1})
+];
+const T=[
+ ['Что дано','Точки A и M лежат в секущей плоскости. Можно ли сразу соединить их и считать AM стороной сечения?','Нет. A и M не лежат в одной грани: A — вершина основания, M — на ребре SC. Отрезок AM проходит внутри пирамиды, это диагональ сечения. Стороны сечения лежат в гранях, поэтому нужно найти точки сечения на других рёбрах.'],
+ ['Диагонали основания','Проведём диагонали AC и BD. В какой точке они пересекаются и в каком отношении она их делит?','В точке O. Диагонали параллелограмма точкой пересечения делятся пополам: AO = OC, BO = OD.'],
+ ['След сечения на основании','Плоскость α проходит через A и параллельна BD. Какая прямая плоскости основания точно лежит в α?','Прямая l, проходящая через A параллельно BD. Через точку A плоскости α проходит единственная прямая, параллельная BD и лежащая в α; она лежит и в плоскости основания (там же A и BD). Значит, l — линия пересечения α с основанием (след сечения).'],
+ ['Точки X и Y','Продолжим CB и CD до пересечения с l в точках X и Y. Докажите, что B — середина CX.','ADBX — параллелограмм: AX ∥ DB (так строили l) и BX ∥ AD (X на прямой CB, а CB ∥ AD). Значит, BX = AD = BC, то есть B — середина CX. Аналогично ABDY — параллелограмм и DY = AB = CD: D — середина CY.'],
+ ['Точка K на ребре SB','Точки M и X лежат в плоскости α. В какой ещё плоскости лежат обе эти точки? Как получить точку сечения на SB?','M лежит на SC, X — на прямой CB, обе в плоскости SBC. Значит, прямая MX — общая прямая плоскостей α и SBC. Она пересекает ребро SB в точке K — это точка сечения.'],
+ ['Точка N на ребре SD','Как аналогично найти точку сечения на ребре SD?','M и Y лежат и в α, и в плоскости SCD (Y на прямой CD). Прямая MY пересекает ребро SD в точке N.'],
+ ['Сечение AKMN','Соедините найденные точки. Какие стороны сечения видимы, а какие нет?','Сечение — четырёхугольник AKMN. AK лежит в передней грани SAB, KM — в грани SBC, они видимы. MN и NA лежат в задних гранях SCD и SAD — их рисуем пунктиром. Пункт (а) готов.'],
+ ['Точка G и отрезок KN','Пусть G = AM ∩ SO. Почему KN проходит через G и параллелен BD?','AM и SO лежат в плоскости SAC, поэтому пересекаются; G лежит в α и в плоскости SBD. Значит, G лежит на линии пересечения α и SBD — это прямая KN. Плоскость SBD содержит BD, а BD ∥ α, поэтому KN ∥ BD.'],
+ ['Вспомогательная прямая OP','Проведём через O прямую OP ∥ AM (P на SC). Где окажется точка P? Пусть MC = a; чему равны SM и MP?','В △ACM точка O — середина AC и OP ∥ AM, значит OP — средняя линия и P — середина MC. Тогда SM = 2a, MP = PC = a/2.'],
+ ['Пункт (б): отношение SK : KB','Найдите SG : GO, а затем SK : KB.','В угле S прямые GM и OP параллельны, по теореме о пропорциональных отрезках SG : GO = SM : MP = 2a : (a/2) = 4 : 1. В △SBD отрезок KG ∥ BO, поэтому SK : KB = SG : GO = <b>4 : 1</b>.'],
+ ['Пункт (в): длина KN','BD = 10. Найдите KN.','△SKN подобен △SBD (KN ∥ BD) с коэффициентом SK : SB = 4 : 5. Значит, KN = 4/5 · BD = 4/5 · 10 = <b>8</b>.'],
+ ['Проверка другим способом','Через B проведём BQ ∥ CM (Q на MX). Найдите BQ и снова получите SK : KB.','В △XCM точка B — середина XC и BQ ∥ CM, значит BQ = CM/2 = a/2. △KBQ ~ △KSM (BQ ∥ SM), поэтому SK : KB = SM : BQ = 2a : (a/2) = 4 : 1. Ответ совпал.'],
+ ['Пункт (г): обобщение','Пусть SM : MC = t. Выразите SK : KB через t. При каком t точка K — середина SB?','Повторяем шаги 9–10: MP = MC/2, поэтому SG : GO = SM : (MC/2) = 2t, и SK : KB = 2t. K — середина SB, когда 2t = 1, то есть <b>SM : MC = 1 : 2</b>. Ловушка: при M — середине SC получится SK : KB = 2 : 1, а не 1 : 1.']
+];
+const fig=document.getElementById('fig'),dots=document.getElementById('dots'),txt=document.getElementById('txt');
+const col=c=>({acc:'var(--acc)',sec:'var(--sec)',mute:'var(--mute)',grn:'var(--grn)',brn:'var(--brn)',hi:'var(--hi)'}[c]||'currentColor');
+let cur=0,all=false;const open=new Set();
+function draw(){
+ const shown=all||open.has(cur);
+ const vis=e=>all?!e.only:(e.only?(e.s===cur&&shown):(e.s===0||e.s<cur||(e.s===cur&&shown)));
+ const now=e=>!all&&e.s===cur;
+ let h='';
+ for(const e of E.filter(e=>e.t==='poly'&&vis(e)))h+=`<polygon points="${e.pts.map(k=>P[k].join(',')).join(' ')}" fill="${now(e)?'var(--hi)':'var(--sec)'}" opacity="${now(e)?.28:.15}"/>`;
+ for(const e of E.filter(e=>e.t==='l'&&vis(e))){
+  const n=now(e),w=(e.w||1.5)+(n&&!e.only?1.4:0),c=n&&!e.only?'var(--hi)':col(e.c),da=e.d===1?'6 4':e.d===2?'3 4':'none';
+  h+=`<line x1="${e.a[0]}" y1="${e.a[1]}" x2="${e.b[0]}" y2="${e.b[1]}" stroke="${c}" stroke-width="${w}" stroke-dasharray="${da}" stroke-linecap="round"/>`;}
+ for(const e of E.filter(e=>e.t==='p'&&vis(e))){
+  const n=now(e),p=P[e.k],l=L[e.k];
+  h+=`<circle cx="${p[0]}" cy="${p[1]}" r="${n?5:3.2}" fill="${n?'var(--hi)':'currentColor'}"/><text x="${l[0]}" y="${l[1]}" text-anchor="middle" font-family="Spectral,Georgia,serif" font-size="${n?22:19}" font-weight="${n?700:400}" fill="${n?'var(--hi)':'currentColor'}">${name(e.k)}</text>`;}
+ for(const e of E.filter(e=>e.t==='lab'&&vis(e)))h+=`<text x="${e.x}" y="${e.y}" font-family="Spectral,serif" font-size="20" fill="${now(e)?'var(--hi)':col(e.c)}">${e.txt}</text>`;
+ fig.innerHTML=h;
+ dots.innerHTML=T.map((t,i)=>`<button aria-label="Шаг ${i+1}: ${t[0]}" class="${!all&&i===cur?'on':open.has(i)?'done':''}" data-i="${i}">${i+1}</button>`).join('');
+ if(all){txt.innerHTML=`<h3>Весь чертёж</h3><p>Сечение AKMN, прямая l, точки X, Y, G и вспомогательные OP ∥ AM, BQ ∥ CM. Ответы: SK : KB = 4 : 1, KN = 8, для (г) SM : MC = 1 : 2.</p>`;}
+ else{const [t,q,a]=T[cur];
+  txt.innerHTML=`<h3><span>Шаг ${cur+1} из ${T.length}.</span> ${t}</h3><div class="q"><b>Вопрос</b>${q}</div>`+
+  (shown?`<div class="a"><b class="lbl">Ответ</b>${a}</div>`:`<p class="note" style="margin:4px 0">Подумай сам, потом проверь себя.</p><button class="reveal" id="rev">Показать ответ</button>`);
+  const r=document.getElementById('rev');if(r)r.onclick=()=>{open.add(cur);draw();};}
+ document.getElementById('prev').disabled=!all&&cur===0;
+ document.getElementById('next').disabled=!all&&cur===T.length-1;
+}
+const go=i=>{all=false;cur=Math.max(0,Math.min(T.length-1,i));draw();};
+document.getElementById('prev').onclick=()=>go(all?T.length-1:cur-1);
+document.getElementById('next').onclick=()=>go(all?0:cur+1);
+document.getElementById('all').onclick=()=>{all=true;draw();};
+dots.onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i);};
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1);});
+draw();
+}
+</script>
+</body></html>

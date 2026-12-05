@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Математика, 10 класс: итоги I полугодия</title>
+<meta name="description" content="Курс самопроверки: шесть больших задач с пошаговым разбором по всем темам первого полугодия 10 класса.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 3 27h26z' fill='none' stroke='%231d2bd8' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M9 19h14' stroke='%23e2461b' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="engine.css?v=1">
+</head><body>
+<div class="band">
+<div class="crumbs"><a href="../../">LX</a> / math / 10-1</div>
+<h1>Математика, 10 класс: итоги I полугодия</h1>
+<div class="chips"><span class="chip">Геометрия + алгебра</span><span class="chip">6 больших задач</span><span class="chip">28 тем</span><span class="chip">Самопроверка с баллами</span></div>
+<div class="text">
+<p>Это курс повторения и самопроверки. В нём шесть олимпиадных задач начального уровня, и каждая разобрана по шагам. На каждом шаге сначала отвечаешь сама: выбираешь вариант, вводишь число, вращаешь чертёж или двигаешь точку. Потом открываются решение, наблюдение, типичная ловушка, популярный ход и похожая задача.</p>
+<div class="ask"><b>Как проходить.</b> Одна задача занимает 30–40 минут. Сначала попробуй решить её на бумаге, потом иди по шагам. Балл даётся за ответ с первой попытки. Внизу этой страницы — карта тем: по ней видно, что уже усвоено, а что стоит повторить.</div>
+</div>
+
+<h2><span class="n">01</span>Твой результат</h2>
+<div class="score" id="score"></div>
+<div class="bar"><span id="bar"></span></div>
+
+<h2><span class="n">02</span>Задачи</h2>
+<div class="cards" id="cards"></div>
+
+<h2><span class="n">03</span>Карта тем</h2>
+<p class="note text">Каждая тема проверяется в одном или нескольких шагах. Статус считается по твоим ответам: «усвоено» — все шаги по теме решены с первой попытки, «повторить» — были ошибки.</p>
+<div class="tw"><table class="tm" id="tm"></table></div>
+
+<h2><span class="n">04</span>Что повторить</h2>
+<div class="text" id="todo"></div>
+
+<div class="text">
+<h2><span class="n">05</span>О курсе</h2>
+<p class="note">Геометрия собрана по программе учебника Атанасяна: аксиомы, параллельность, тетраэдр и параллелепипед, сечения, перпендикулярность. По алгебре взято объединение тем основных учебников: корни и степени, функции, иррациональные уравнения, тригонометрия. Если какую-то тему в школе ещё не проходили, её шаги можно пропустить. Разбор «Пирамида» сделан раньше остальных: в нём ответы открываются кнопкой, без проверки и без баллов. Прогресс хранится только в этом браузере.</p>
+<div class="nav"><button id="wipe">Сбросить весь прогресс</button></div>
+</div>
+<footer><span>LX · math / 10-1</span><span>подготовка к итогам I полугодия, 10 класс</span></footer>
+</div>
+<script src="engine.js?v=1"></script>
+<script>
+{
+/* тема → разборы, где она проверяется (сверяется скриптом lint.js) */
+const MAP=/*MAP*/{"g1": ["1"], "g2": ["1", "2", "3"], "g3": ["1", "2"], "g4": ["1"], "g5": ["1", "2", "3"], "g6": ["2", "3"], "g7": ["1"], "g8": ["1"], "g9": ["1", "2"], "g10": ["1", "2"], "g11": ["2", "3"], "g12": ["3"], "g13": ["3"], "g14": ["3"], "g15": ["3"], "a1": ["4"], "a2": ["4"], "a3": ["4"], "a4": ["4", "5"], "a5": ["4"], "a6": ["4"], "a7": ["4", "5"], "a8": ["5"], "a9": ["5"], "a10": ["5"], "a11": ["5"], "a12": ["5"], "a13": ["5"]}/*END*/;
+const PYR=['g3','g8','g10'];
+const DESC={'1':'Сечение куба через три точки: следы, параллельные грани, отношения, периметр и площадь.','2':'Сечение, параллельное двум скрещивающимся рёбрам. Прямоугольник в правильном тетраэдре и задача на максимум.','3':'Пирамида с ребром, перпендикулярным основанию: все углы и расстояния первого полугодия.','4':'Число с кубическими корнями, иррациональное уравнение и неравенство, параметр на графике, обратная функция.','5':'Уравнение через формулу приведения и замену, отбор корней, множество значений, чётность и период.'};
+const {TOPICS,LESSONS,KEY,load}=Course,$=id=>document.getElementById(id);
+function render(){
+ const S=load();let pyr=0;try{pyr=JSON.parse(localStorage.getItem('lx-math-pyramid-open')||'[]').length}catch(e){}
+ let n=0,d=0,f=0;
+ $('cards').innerHTML=LESSONS.map(l=>{const s=S[l.id]||{};n+=s.n||0;d+=s.done||0;f+=s.first||0;
+  const st=!s.n||!s.done?'<span class="pill">не начато</span>':s.done<s.n?`<span class="pill y">пройдено ${s.done} из ${s.n}</span>`:`<span class="pill ${s.first/s.n>=.85?'g':s.first/s.n>=.6?'y':'r'}">${s.first} из ${s.n} с первой попытки</span>`;
+  return`<a class="card" href="${l.id}/"><div class="k">Задача ${l.id} · ${l.kind}</div><h3>${l.title}</h3><p>${DESC[l.id]}</p><div class="st">${st}</div></a>`}).join('')+
+  `<a class="card" href="../pyramid/"><div class="k">Задача 6 · Геометрия</div><h3>Пирамида: сечение, параллельное диагонали основания</h3><p>Метод следов в пирамиде, отношения на рёбрах, теорема Менелая. Ответы открываются кнопкой, без баллов.</p><div class="st">${pyr?`<span class="pill ${pyr>=13?'g':'y'}">открыто ответов: ${pyr} из 13</span>`:'<span class="pill">не начато</span>'}</div></a>`;
+ const total=LESSONS.reduce((a,l)=>a+((S[l.id]||{}).n||0),0);
+ $('score').innerHTML=`<div><b>${f}</b><span>баллов · ответы с первой попытки</span></div><div><b>${d}</b><span>шагов пройдено${total?' из '+total:''}</span></div><div><b>${LESSONS.filter(l=>{const s=S[l.id]||{};return s.n&&s.done===s.n}).length+(pyr>=13?1:0)}</b><span>задач завершено из 6</span></div>`;
+ $('bar').style.width=(total?d/total*100:0)+'%';
+ const stat={},weak=[];
+ for(const t in TOPICS){let a={n:0,d:0,f:0};for(const l of LESSONS){const o=((S[l.id]||{}).topics||{})[t];if(o){a.n+=o.n;a.d+=o.d;a.f+=o.f}}stat[t]=a;if(a.d&&a.f<a.d)weak.push(t)}
+ const row=t=>{const a=stat[t],ls=MAP[t]||[];
+  const pill=!a.d?'<span class="pill">не проверено</span>':a.f<a.d?`<span class="pill r">повторить · ${a.f} из ${a.d}</span>`:a.d<a.n?`<span class="pill y">в процессе · ${a.d} из ${a.n}</span>`:`<span class="pill g">усвоено · ${a.f} из ${a.n}</span>`;
+  return`<tr><td>${TOPICS[t][0]}</td><td>${ls.map(i=>`<a href="${i}/">задача ${i}</a>`).join('')}${PYR.includes(t)?'<a href="../pyramid/">пирамида</a>':''}</td><td>${pill}</td></tr>`};
+ const sec=(k,name)=>`<tr><th colspan="3">${name}</th></tr>`+Object.keys(TOPICS).filter(t=>TOPICS[t][1]===k).map(row).join('');
+ $('tm').innerHTML='<tr><th>Тема</th><th>Где проверяется</th><th>Статус</th></tr>'+sec('g','Геометрия')+sec('a','Алгебра');
+ $('todo').innerHTML=!d?'<p>Пока нет данных. Начни с задачи 1 — после первых ответов здесь появится список тем, к которым стоит вернуться.</p>':
+  weak.length?`<p>В этих темах были ошибки или подсказки. Вернись к шагам с жёлтой отметкой и реши похожие задачи:</p><ul>${weak.map(t=>`<li>${TOPICS[t][0]} — ${(MAP[t]||[]).map(i=>`<a href="${i}/">задача ${i}</a>`).join(', ')}</li>`).join('')}</ul>`:
+  '<p>Ошибок пока нет ни в одной проверенной теме. Так держать.</p>';
+}
+$('wipe').onclick=()=>{if(confirm('Удалить все ответы и баллы курса в этом браузере?')){try{localStorage.removeItem(KEY);localStorage.removeItem('lx-math-pyramid-open')}catch(e){}render()}};
+addEventListener('pageshow',render);render();
+}
+</script>
+</body></html>

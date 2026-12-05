@@ -1,0 +1,327 @@
+/* LX · math / 10-1 — движок курса: шаги с проверкой ответа, 3D-чертёж, график, тригонометрическая окружность */
+(function(G){
+'use strict';
+/* ---------- векторы ---------- */
+const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,k)=>a.map(x=>x*k);
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],len=a=>Math.hypot(...a),unit=a=>mul(a,1/len(a));
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const lerp=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
+/* точка пересечения плоскости (a,b,c) с прямой pq */
+const planeLine=(a,b,c,p,q)=>{const n=cross(sub(b,a),sub(c,a));return lerp(p,q,dot(n,sub(a,p))/dot(n,sub(q,p)))};
+/* точка пересечения прямых p1p2 и p3p4, лежащих в одной плоскости */
+const lineLine=(p1,p2,p3,p4)=>{const d1=sub(p2,p1),d2=sub(p4,p3),n=cross(d1,d2);return lerp(p1,p2,dot(cross(sub(p3,p1),d2),n)/dot(n,n))};
+const g={add,sub,mul,dot,len,unit,cross,lerp,planeLine,lineLine};
+
+/* ---------- содержание курса ---------- */
+const TOPICS={
+ g1:['Аксиомы стереометрии и следствия из них','g'],
+ g2:['Взаимное расположение прямых, скрещивающиеся прямые','g'],
+ g3:['Параллельность прямой и плоскости','g'],
+ g4:['Параллельность плоскостей и её свойства','g'],
+ g5:['Угол между скрещивающимися прямыми','g'],
+ g6:['Тетраэдр','g'],
+ g7:['Параллелепипед и куб','g'],
+ g8:['Сечения: метод следов','g'],
+ g9:['Сечения: параллельный перенос следа, параллельные грани','g'],
+ g10:['Отношения отрезков: подобие, Фалес, Менелай','g'],
+ g11:['Перпендикулярность прямой и плоскости','g'],
+ g12:['Перпендикуляр и наклонные, расстояния','g'],
+ g13:['Теорема о трёх перпендикулярах','g'],
+ g14:['Угол между прямой и плоскостью','g'],
+ g15:['Двугранный угол, перпендикулярность плоскостей','g'],
+ a1:['Действительные числа, сравнение чисел','a'],
+ a2:['Корень n-й степени и его свойства','a'],
+ a3:['Степень с рациональным показателем','a'],
+ a4:['Свойства функций: область определения, чётность, монотонность, обратная функция','a'],
+ a5:['Графики: степенная функция, корень, преобразования','a'],
+ a6:['Иррациональные уравнения, посторонние корни','a'],
+ a7:['Неравенства и уравнения с параметром','a'],
+ a8:['Радианная мера, числовая окружность','a'],
+ a9:['Синус, косинус, тангенс: значения и знаки','a'],
+ a10:['Основное тождество, формулы приведения','a'],
+ a11:['Формулы сложения и двойного угла','a'],
+ a12:['Простейшие тригонометрические уравнения, отбор корней','a'],
+ a13:['Свойства тригонометрических функций: период, чётность, множество значений','a']
+};
+const LESSONS=[
+ {id:'1',title:'Куб: сечение методом следов',kind:'Геометрия'},
+ {id:'2',title:'Тетраэдр: параллельность и скрещивающиеся прямые',kind:'Геометрия'},
+ {id:'3',title:'Перпендикулярность: три перпендикуляра, углы и расстояния',kind:'Геометрия'},
+ {id:'4',title:'Корни, степени и уравнение с параметром',kind:'Алгебра'},
+ {id:'5',title:'Тригонометрия: окружность, формулы, уравнение',kind:'Алгебра'}
+];
+const KEY='lx-math-10-1';
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){return{}}};
+const store=o=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
+
+/* ---------- разбор введённого ответа ---------- */
+function num(s){
+ s=String(s).trim().toLowerCase().replace(/\s+/g,'').replace(/,/g,'.').replace(/[−–—]/g,'-').replace(/[°%]|π|pi|см|ед\.?/g,'');
+ const mx=String(arguments[0]).trim().replace(/[−–—]/g,'-').match(/^(-?)(\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+ if(mx)return (mx[1]?-1:1)*(+mx[2]+ +mx[3]/+mx[4]);
+ const m=s.match(/^(-?\d*\.?\d+)[:\/](-?\d*\.?\d+)$/);
+ if(m)return +m[1]/+m[2];
+ return /^-?\d*\.?\d+$/.test(s)?+s:NaN}
+const same=(v,ans)=>{const a=num(ans),b=num(v);return isFinite(a)&&isFinite(b)&&Math.abs(a-b)<=1e-3*Math.max(1,Math.abs(a))};
+
+const Course={g,TOPICS,LESSONS,KEY,load,num,same,_lessons:[],lesson(L){Course._lessons.push(L);if(typeof document!=='undefined')boot(L)}};
+G.Course=Course;
+if(typeof document==='undefined')return;
+
+/* ---------- общие правила видимости элементов чертежа ---------- */
+const vis=(e,x)=>e.s===undefined?true:x.all?!e.only:e.only?(e.s===x.cur&&(e.q||x.solved)):(e.s<x.cur||(e.s===x.cur&&(e.q||x.solved)));
+const now=(e,x)=>!x.all&&e.s!==undefined&&e.s===x.cur;
+const col=c=>({edge:'currentColor',aux:'var(--mute)',acc:'var(--acc)',sec:'var(--sec)',grn:'var(--grn)',brn:'var(--brn)',hi:'var(--hi)'}[c||'edge']);
+const f1=x=>x.toFixed(1);
+const W=640,H=440;
+
+/* ---------- 3D-тело ---------- */
+function Solid(c){
+ const V=c.V,body=c.body||[...new Set(c.faces.flat())];
+ const cen=body.reduce((s,k)=>add(s,mul(V[k],1/body.length)),[0,0,0]);
+ const F=c.faces.map(f=>{const [a,b,d]=f.map(k=>V[k]);let n=unit(cross(sub(b,a),sub(d,a))),dd=dot(n,a);if(dot(n,cen)>dd){n=mul(n,-1);dd=-dd}return{n,d:dd}});
+ const pts=Object.values(V);
+ const mid=typeof c.center==='string'?V[c.center]:c.center||[0,1,2].map(i=>(Math.min(...pts.map(p=>p[i]))+Math.max(...pts.map(p=>p[i])))/2);
+ const SC=(c.zoom||1)*192/Math.max(...pts.map(p=>len(sub(p,mid))));
+ const v0=c.view||{yaw:-.28,pitch:.48};let yaw=v0.yaw,pitch=v0.pitch,drag=null,spin=false;
+ const hidden=(p,v)=>{let lo=1e-7,hi=1e9;for(const f of F){const nv=dot(f.n,v),np=dot(f.n,p)-f.d+1e-4;
+  if(Math.abs(nv)<1e-12){if(np>0)return false;continue}const t=-np/nv;if(nv>0)hi=Math.min(hi,t);else lo=Math.max(lo,t);if(lo>=hi)return false}return true};
+ const proj=p=>{const q=sub(p,mid),cy=Math.cos(yaw),sy=Math.sin(yaw),x1=q[0]*cy-q[1]*sy,y1=q[0]*sy+q[1]*cy;return[W/2+x1*SC,H/2-(y1*Math.sin(pitch)+q[2]*Math.cos(pitch))*SC]};
+ const viewer=()=>[-Math.cos(pitch)*Math.sin(yaw),-Math.cos(pitch)*Math.cos(yaw),Math.sin(pitch)];
+ function line(e,v,n){
+  const a=V[e.a],b=V[e.b],N=60,runs=[];let r=null;
+  for(let i=0;i<N;i++){const h=hidden(lerp(a,b,(i+.5)/N),v);if(!r||r.h!==h){r={h,t0:i/N,t1:(i+1)/N};runs.push(r)}else r.t1=(i+1)/N}
+  const hl=n&&!e.only,w=(e.w||(e.c==='aux'?1.2:1.6))+(hl?1.4:0),cl=hl?'var(--hi)':col(e.c);let s='';
+  for(const r of runs){const p=proj(lerp(a,b,r.t0)),q=proj(lerp(a,b,r.t1));
+   s+=`<line x1="${f1(p[0])}" y1="${f1(p[1])}" x2="${f1(q[0])}" y2="${f1(q[1])}" stroke="${cl}" stroke-width="${w}" stroke-dasharray="${r.h?(e.c==='aux'?'2 4':'6 5'):'none'}" stroke-linecap="round" opacity="${r.h?.8:1}"/>`}
+  return s}
+ return{type:'solid',
+  draw(x){const v=viewer(),pc=proj(cen),I=c.items.filter(e=>vis(e,x));let h='';
+   for(const e of I.filter(e=>e.t==='poly'))h+=`<polygon points="${e.pts.map(k=>proj(V[k]).map(f1).join(',')).join(' ')}" fill="${now(e,x)?'var(--hi)':col(e.c||'sec')}" opacity="${now(e,x)?.26:.14}"/>`;
+   for(const e of I.filter(e=>e.t==='l'))h+=line(e,v,now(e,x));
+   for(const e of I.filter(e=>e.t==='p')){
+    const n=now(e,x),p=proj(V[e.k]),hid=hidden(V[e.k],v);let dx=p[0]-pc[0],dy=p[1]-pc[1],L=Math.hypot(dx,dy);
+    if(e.d){dx=e.d[0];dy=e.d[1];L=Math.hypot(dx,dy)}else if(L<26){dx=1;dy=.9;L=Math.hypot(dx,dy)}
+    h+=`<g data-k="${e.k}"><circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="15" fill="transparent"/><circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${n?5:3.4}" fill="${n?'var(--hi)':hid?'var(--panel)':'currentColor'}" stroke="${n?'var(--hi)':'currentColor'}" stroke-width="1.4"/><text x="${f1(p[0]+dx/L*17)}" y="${f1(p[1]+dy/L*17+6)}" text-anchor="middle" font-family="Spectral,Georgia,serif" font-style="italic" font-size="${n?22:19}" font-weight="${n?700:500}" fill="${n?'var(--hi)':'currentColor'}" paint-order="stroke" stroke="var(--panel)" stroke-width="4">${e.label||e.k}</text></g>`}
+   return h},
+  hud:()=>`θ ${Math.round(yaw*180/Math.PI)}°  φ ${Math.round(pitch*180/Math.PI)}°`,
+  legend:'<span><i></i>видимая</span><span><i class="d"></i>невидимая</span><span><i class="s"></i>сечение</span><span><i class="h"></i>текущий шаг</span><span>перетащи чертёж — он повернётся</span>',
+  down(pt){drag={x:pt.cx,y:pt.cy,yaw,pitch};spin=false},
+  move(pt,w){if(!drag)return false;const k=Math.PI/w*1.6;yaw=drag.yaw-(pt.cx-drag.x)*k;pitch=Math.max(-1.45,Math.min(1.45,drag.pitch+(pt.cy-drag.y)*k));return true},
+  up(){drag=null},
+  reset(redraw){spin=false;const y0=yaw,p0=pitch,t0=performance.now();
+   const tw=t=>{const k=Math.min(1,(t-t0)/450),e=1-Math.pow(1-k,3);yaw=y0+(v0.yaw-y0)*e;pitch=p0+(v0.pitch-p0)*e;redraw();if(k<1)requestAnimationFrame(tw)};requestAnimationFrame(tw)},
+  spin(on,redraw){spin=on;if(on){let last=performance.now();const f=t=>{if(!spin)return;yaw+=(t-last)*.0005;last=t;redraw();requestAnimationFrame(f)};requestAnimationFrame(f)}},
+  spinning:()=>spin,
+  /* проверка ракурса: вдоль прямой или вдоль плоскости */
+  checkRot(r){const v=viewer();
+   if(r.line){const d=unit(sub(V[r.line[1]],V[r.line[0]]));return Math.abs(dot(v,d))>Math.cos((r.tol||9)*Math.PI/180)}
+   if(r.plane){const [a,b,d]=r.plane.map(k=>V[k]),n=unit(cross(sub(b,a),sub(d,a)));return Math.abs(dot(v,n))<Math.sin((r.tol||6)*Math.PI/180)}
+   return false}
+ }}
+
+/* ---------- график ---------- */
+function Plot(c){
+ const [x0,x1]=c.x,[y0,y1]=c.y,X=x=>46+(x-x0)/(x1-x0)*(W-70),Y=y=>H-34-(y-y0)/(y1-y0)*(H-58);
+ let pv=c.param?c.param.val:0;const eff=x=>c.param&&!(x.all||x.cur>=(c.param.s||0))?c.param.val:pv;
+ return{type:'plot',
+  draw(x){const p=eff(x);let h='';
+   for(let i=Math.ceil(x0);i<=x1;i++)h+=`<line x1="${f1(X(i))}" y1="${Y(y0)}" x2="${f1(X(i))}" y2="${Y(y1)}" stroke="var(--grid)" stroke-width="1"/>`+(i&&i%(c.tick||1)===0?`<text x="${f1(X(i))}" y="${f1(Y(0)+16)}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" fill="var(--mute)">${i}</text>`:'');
+   for(let i=Math.ceil(y0);i<=y1;i++)h+=`<line x1="${X(x0)}" y1="${f1(Y(i))}" x2="${X(x1)}" y2="${f1(Y(i))}" stroke="var(--grid)" stroke-width="1"/>`+(i&&i%(c.tick||1)===0?`<text x="${f1(X(0)-8)}" y="${f1(Y(i)+4)}" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="11" fill="var(--mute)">${i}</text>`:'');
+   h+=`<line x1="${X(x0)}" y1="${Y(0)}" x2="${X(x1)}" y2="${Y(0)}" stroke="currentColor" stroke-width="1.3"/><line x1="${X(0)}" y1="${Y(y0)}" x2="${X(0)}" y2="${Y(y1)}" stroke="currentColor" stroke-width="1.3"/>`+
+    `<text x="${X(x1)-4}" y="${Y(0)-8}" text-anchor="end" font-family="Spectral,serif" font-style="italic" font-size="18" fill="currentColor">x</text><text x="${X(0)+10}" y="${Y(y1)+14}" font-family="Spectral,serif" font-style="italic" font-size="18" fill="currentColor">y</text>`;
+   h+=`<clipPath id="pc"><rect x="${X(x0)}" y="${Y(y1)}" width="${X(x1)-X(x0)}" height="${Y(y0)-Y(y1)}"/></clipPath><g clip-path="url(#pc)">`;
+   for(const e of c.items.filter(e=>vis(e,x)&&e.f)){const n=now(e,x);let d='',pen=false;const N=480;
+    for(let i=0;i<=N;i++){const xx=x0+(x1-x0)*i/N,yy=e.f(xx,p);if(!isFinite(yy)){pen=false;continue}d+=(pen?'L':'M')+f1(X(xx))+' '+f1(Y(Math.max(y0-5,Math.min(y1+5,yy))));pen=true}
+    h+=`<path d="${d}" fill="none" stroke="${n&&!e.c?'var(--hi)':col(e.c||'acc')}" stroke-width="${(e.w||2.2)+(n?.8:0)}" stroke-dasharray="${e.dash?'6 5':'none'}" stroke-linejoin="round"/>`}
+   h+='</g>';
+   for(const e of c.items.filter(e=>vis(e,x)&&e.f&&e.label)){const [lx,tx]=typeof e.label==='function'?e.label(p):e.label;const ly=e.f(lx,p);if(isFinite(ly)&&ly<y1&&ly>y0)h+=`<text x="${f1(X(lx))}" y="${f1(Y(ly)-15)}" font-family="Spectral,serif" font-style="italic" font-size="17" fill="${col(e.c||'acc')}" paint-order="stroke" stroke="var(--panel)" stroke-width="4">${tx}</text>`}
+   for(const e of c.items.filter(e=>vis(e,x)&&e.at)){const q=e.at(p);if(!q||!isFinite(q[0])||!isFinite(q[1]))continue;const n=now(e,x);
+    h+=`<circle cx="${f1(X(q[0]))}" cy="${f1(Y(q[1]))}" r="${e.hollow?5:4.5}" fill="${e.hollow?'var(--panel)':n?'var(--hi)':col(e.c||'edge')}" stroke="${n?'var(--hi)':col(e.c||'edge')}" stroke-width="2"/>`+(e.label?`<text x="${f1(X(q[0])+9)}" y="${f1(Y(q[1])+18)}" font-family="JetBrains Mono,monospace" font-size="12" fill="currentColor" paint-order="stroke" stroke="var(--panel)" stroke-width="4">${typeof e.label==='function'?e.label(p):e.label}</text>`:'')}
+   return h},
+  hud:x=>c.param&&x&&(x.all||x.cur>=(c.param.s||0))?`${c.param.name} = ${String(+pv.toFixed(2)).replace('.',',').replace('-','−')}`:'',
+  legend:c.legend||'<span>двигай ползунок и смотри, как меняется картинка</span>',
+  controls(x){const P=c.param;if(!P||!(x.all||x.cur>=(P.s||0)))return'';
+   return`<label class="slider"><span class="mono">${P.name} = <b id="pv">${String(+pv.toFixed(2)).replace('.',',').replace('-','−')}</b></span><input id="prm" type="range" min="${P.min}" max="${P.max}" step="${P.step}" value="${pv}" aria-label="Параметр ${P.name}"></label>`+(P.marks?`<div class="marks">${P.marks.map(m=>`<button data-v="${m}">${P.name} = ${String(m).replace('.',',').replace('-','−')}</button>`).join('')}</div>`:'')},
+  bind(root,redraw){const i=root.querySelector('#prm');if(!i)return;const set=v=>{pv=+v;i.value=pv;root.querySelector('#pv').textContent=String(+pv.toFixed(2)).replace('.',',').replace('-','−');redraw()};
+   i.oninput=()=>set(i.value);root.querySelectorAll('.marks button').forEach(b=>b.onclick=()=>set(b.dataset.v))},
+  down(){},move(){return false},up(){}
+ }}
+
+/* ---------- тригонометрическая окружность ---------- */
+function piFrac(deg){const n=Math.round(deg/15);if(Math.abs(deg-n*15)>.01)return'';if(n===0)return' = 0';
+ const gcd=(a,b)=>b?gcd(b,a%b):a,k=gcd(Math.abs(n),12),a=n/k,b=12/k;return' = '+(a===1?'':a===-1?'−':String(a).replace('-','−'))+'π'+(b===1?'':'/'+b)}
+function Circle(c){
+ const cx=W/2,cy=H/2,R=168;let th=c.start===undefined?40:c.start,drag=false;
+ const P=a=>[cx+R*Math.cos(a*Math.PI/180),cy-R*Math.sin(a*Math.PI/180)];
+ const fmt=v=>(Math.abs(v)<.005?0:v).toFixed(2).replace('.',',').replace('-','−');
+ const set=pt=>{let a=Math.atan2(cy-pt.y,pt.x-cx)*180/Math.PI;if(a<0)a+=360;const s=Math.round(a/15)*15;if(Math.abs(a-s)<3.5)a=s%360;th=a};
+ return{type:'circle',
+  draw(x){const I=c.items.filter(e=>vis(e,x));let h='';
+   h+=`<line x1="${cx-R-40}" y1="${cy}" x2="${cx+R+40}" y2="${cy}" stroke="currentColor" stroke-width="1.2"/><line x1="${cx}" y1="${cy+R+34}" x2="${cx}" y2="${cy-R-34}" stroke="currentColor" stroke-width="1.2"/>`+
+    `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="currentColor" stroke-width="1.6"/>`+
+    `<text x="${cx+R+34}" y="${cy-8}" font-family="Spectral,serif" font-style="italic" font-size="17" fill="currentColor">cos</text><text x="${cx+8}" y="${cy-R-22}" font-family="Spectral,serif" font-style="italic" font-size="17" fill="currentColor">sin</text>`;
+   [['I',45],['II',135],['III',225],['IV',315]].forEach(([t,a])=>{const q=P(a);h+=`<text x="${f1(cx+(q[0]-cx)*1.24)}" y="${f1(cy+(q[1]-cy)*1.24+4)}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" fill="var(--mute)">${t}</text>`});
+   [[1,0,'1'],[-1,0,'−1'],[0,1,'1'],[0,-1,'−1']].forEach(([a,b,t])=>h+=`<text x="${cx+a*R+(a?a*-14:-12)}" y="${cy-b*R+(b?b*18:16)}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" fill="var(--mute)">${t}</text>`);
+   for(const e of I.filter(e=>e.t==='vline')){const X=cx+e.v*R,n=now(e,x);h+=`<line x1="${f1(X)}" y1="${cy-R-18}" x2="${f1(X)}" y2="${cy+R+18}" stroke="${n?'var(--hi)':col(e.c||'acc')}" stroke-width="1.8" stroke-dasharray="6 5"/><text x="${f1(X-6)}" y="${cy+R+30}" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="12" fill="${col(e.c||'acc')}">${e.label||''}</text>`}
+   for(const e of I.filter(e=>e.t==='hline')){const Yv=cy-e.v*R,n=now(e,x);h+=`<line x1="${cx-R-18}" y1="${f1(Yv)}" x2="${cx+R+18}" y2="${f1(Yv)}" stroke="${n?'var(--hi)':col(e.c||'acc')}" stroke-width="1.8" stroke-dasharray="6 5"/><text x="${cx-R-22}" y="${f1(Yv-6)}" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="12" fill="${col(e.c||'acc')}">${e.label||''}</text>`}
+   for(const e of I.filter(e=>e.t==='arc')){const a=P(e.from),b=P(e.to),big=(e.to-e.from)>180?1:0,n=now(e,x);h+=`<path d="M${f1(a[0])} ${f1(a[1])}A${R} ${R} 0 ${big} 0 ${f1(b[0])} ${f1(b[1])}" fill="none" stroke="${n?'var(--hi)':col(e.c||'sec')}" stroke-width="6" stroke-linecap="round" opacity=".75"/>`}
+   /* подвижная точка */
+   const q=P(th),co=Math.cos(th*Math.PI/180),si=Math.sin(th*Math.PI/180);
+   h+=`<line x1="${cx}" y1="${cy}" x2="${f1(q[0])}" y2="${f1(q[1])}" stroke="currentColor" stroke-width="1.6"/>`+
+    `<line x1="${f1(q[0])}" y1="${f1(q[1])}" x2="${f1(q[0])}" y2="${cy}" stroke="var(--mute)" stroke-width="1.2" stroke-dasharray="3 4"/><line x1="${f1(q[0])}" y1="${f1(q[1])}" x2="${cx}" y2="${f1(q[1])}" stroke="var(--mute)" stroke-width="1.2" stroke-dasharray="3 4"/>`+
+    `<line x1="${cx}" y1="${cy}" x2="${f1(q[0])}" y2="${cy}" stroke="var(--acc)" stroke-width="4" stroke-linecap="round"/><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${f1(q[1])}" stroke="var(--grn)" stroke-width="4" stroke-linecap="round"/>`;
+   if(th>1){const a=P(0),b=[cx+34*Math.cos(th*Math.PI/180),cy-34*Math.sin(th*Math.PI/180)];h+=`<path d="M${cx+34} ${cy}A34 34 0 ${th>180?1:0} 0 ${f1(b[0])} ${f1(b[1])}" fill="none" stroke="var(--hi)" stroke-width="2"/>`}
+   for(const e of I.filter(e=>e.t==='mark')){const m=P(e.ang),n=now(e,x),k=1.15;h+=`<circle cx="${f1(m[0])}" cy="${f1(m[1])}" r="${n?6:5}" fill="${n?'var(--hi)':col(e.c||'sec')}"/><text x="${f1(cx+(m[0]-cx)*k+(Math.cos(e.ang*Math.PI/180)<-.3?-14:Math.cos(e.ang*Math.PI/180)>.3?14:0))}" y="${f1(cy+(m[1]-cy)*k+5)}" text-anchor="middle" font-family="Spectral,serif" font-size="17" fill="${n?'var(--hi)':col(e.c||'sec')}" paint-order="stroke" stroke="var(--panel)" stroke-width="4">${e.label||''}</text>`}
+   h+=`<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="18" fill="transparent"/><circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="8" fill="var(--hi)" stroke="var(--panel)" stroke-width="2"/>`;
+   return h},
+  hud:()=>{const d=Math.round(th*10)/10;return`α = ${String(d).replace('.',',')}°${piFrac(th)}<br>cos α = ${fmt(Math.cos(th*Math.PI/180))}<br>sin α = ${fmt(Math.sin(th*Math.PI/180))}`},
+  legend:'<span><i class="acc"></i>cos α — абсцисса</span><span><i class="grn"></i>sin α — ордината</span><span>тяни оранжевую точку по окружности</span>',
+  down(pt){drag=true;set(pt);return true},move(pt){if(!drag)return false;set(pt);return true},up(){drag=false},
+  angle:()=>th
+ }}
+
+const mk=c=>c.type==='solid'?Solid(c):c.type==='plot'?Plot(c):Circle(c);
+
+/* ---------- страница разбора ---------- */
+function boot(L){
+ const N=L.steps.length,idx=LESSONS.findIndex(l=>l.id===L.id),meta=LESSONS[idx];
+ let all=load();const my=all[L.id]&&all[L.id].v===L.v?all[L.id]:{v:L.v,st:[]};all[L.id]=my;
+ const st=i=>my.st[i]||(my.st[i]={t:0,w:[]});
+ const save=()=>{const tp={};let d=0,f=0;L.steps.forEach((s,i)=>{const S=st(i);if(S.d)d++;if(S.f)f++;(s.tags||[]).forEach(t=>{const o=tp[t]||(tp[t]={n:0,d:0,f:0});o.n++;if(S.d)o.d++;if(S.f)o.f++})});
+  my.n=N;my.done=d;my.first=f;my.topics=tp;const cur=load();cur[L.id]=my;all=cur;store(cur)};
+ /* блоки: соседние шаги, у которых чертёж один и тот же и не меняется, показываются вместе */
+ const own=i=>{const t=L.steps[i],f=L.figs[t.fig||0];return['pick','rotate','angle'].includes(t.type)||f.items.some(e=>e.s===i)||!!(f.param&&i>0&&(f.param.s||0)===i)};
+ const blocks=[];L.steps.forEach((t,i)=>{if(i&&(t.fig||0)===(L.steps[i-1].fig||0)&&!own(i))blocks[blocks.length-1].push(i);else blocks.push([i])});
+ const blockOf=i=>blocks.findIndex(b=>b.includes(i));
+ let cb=blockOf(Math.max(0,Math.min(N-1,(parseInt(location.hash.slice(1))||1)-1))),allMode=false;const sel={},msg={};
+ const B=()=>blocks[cb],first=()=>B()[0];
+ const pad=i=>String(i).padStart(2,'0');
+ document.title=`${L.title} · 10 класс, I полугодие`;
+ const prevL=LESSONS[idx-1],nextL=LESSONS[idx+1];
+ document.body.insertAdjacentHTML('afterbegin',`
+<div class="band">
+ <div class="crumbs"><a href="../../../">LX</a> / <a href="../">math / 10-1</a> / ${L.id}</div>
+ <h1>${L.title}</h1>
+ <div class="chips"><span class="chip">${meta.kind}</span><span class="chip">10 класс · I полугодие</span><span class="chip">Задача ${L.id} из ${LESSONS.length}</span><span class="chip">${N} шагов</span></div>
+ <div class="text">
+ <h2><span class="n">01</span>Задача</h2>
+ <div class="task">${L.task}</div>
+ <div class="ask"><b>Как работать.</b> Сначала попробуй решить задачу на бумаге. Потом иди по шагам: на каждом шаге ответь на вопрос — выбери вариант, введи число или сделай что-то на чертеже. Балл даётся за ответ с первой попытки. После ответа откроются решение, наблюдение, типичная ловушка, популярный ход и похожая задача.</div>
+ </div>
+ <h2><span class="n">02</span>Разбор по шагам</h2>
+ <div class="work">
+  <div class="left">
+   <div class="stage"><svg id="fig" viewBox="0 0 ${W} ${H}" role="img" aria-label="Чертёж к задаче"></svg><div class="hud tl" id="hudL"></div><div class="hud tr" id="hudR"></div>
+    <div class="tools" id="tools"><button id="spin" aria-pressed="false">↻ вращать</button><button id="reset">⌖ вид</button></div></div>
+   <div class="figctl" id="ctl"></div>
+   <div class="legend" id="legend"></div>
+  </div>
+  <div class="right">
+   <div class="bar"><span id="bar"></span></div>
+   <div class="note mono" id="prog"></div>
+   <div class="dots" id="dots"></div>
+   <div id="txt" aria-live="polite"></div>
+   <div class="nav"><button id="prev">← Назад</button><button id="next" class="pri">Далее →</button><button id="all">Весь чертёж</button></div>
+   <p class="note"><kbd>←</kbd> <kbd>→</kbd> листают чертежи. Если к одному чертежу несколько вопросов, они идут подряд друг под другом. Прогресс сохраняется в этом браузере.</p>
+  </div>
+ </div>
+ <div class="text">
+ <h2><span class="n">03</span>Итог</h2>
+ <div id="res"></div>
+ ${L.outro?`<h2><span class="n">04</span>Что запомнить</h2>${L.outro}`:''}
+ <div class="pager">${prevL?`<a href="../${prevL.id}/">← ${prevL.id}. ${prevL.title}</a>`:'<a href="../">← К оглавлению курса</a>'}<a href="../">Оглавление</a>${nextL?`<a href="../${nextL.id}/">${nextL.id}. ${nextL.title} →</a>`:'<a href="../../pyramid/">Пирамида: сечение →</a>'}</div>
+ </div>
+ <footer><span>LX · math / 10-1 / ${L.id}</span><span>подготовка к итогам I полугодия, 10 класс</span></footer>
+</div>`);
+ const $=id=>document.getElementById(id),svg=$('fig'),txt=$('txt');
+ const figs=L.figs.map(mk);let fig=null,raf=0;
+ const ctx=()=>({cur:first(),solved:!!st(first()).d,all:allMode});
+ function drawFig(){
+  const f=figs[L.steps[first()].fig||0],x=ctx(),b=B();
+  if(f!==fig){fig=f;$('tools').style.display=f.type==='solid'?'':'none';$('legend').innerHTML=f.legend||'';svg.style.cursor=f.type==='plot'?'default':'grab'}
+  svg.innerHTML=f.draw(x);$('hudR').innerHTML=f.hud(x);$('hudL').innerHTML=allMode?'<b>весь чертёж</b>':`шаг <b>${pad(b[0]+1)}${b.length>1?'–'+pad(b[b.length-1]+1):''}</b>/${N}`}
+ const redraw=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(drawFig)};
+ function drawCtl(){const c=$('ctl');c.innerHTML=fig.controls?fig.controls(ctx()):'';if(fig.bind)fig.bind(c,redraw)}
+
+ const opt=o=>Array.isArray(o)?o:[o,''];
+ function right(i){const S=st(i);S.d=1;S.f=S.t===0&&!S.g?1:0;msg[i]='';save();render()}
+ function wrong(i,why){const S=st(i);S.t++;msg[i]=why||L.steps[i].hint||'Подумай ещё и попробуй снова.';save();render(i)}
+ function giveUp(i){const S=st(i);S.g=1;S.d=1;S.f=0;save();render()}
+ function answerText(s){
+  if(s.type==='choice')return opt(s.opts[s.ans])[0];
+  if(s.type==='multi')return s.ans.map(i=>opt(s.opts[i])[0]).join('; ');
+  return s.ansText||(s.type==='input'?String(s.ans).replace('.',',')+(s.unit?' '+s.unit:''):'')}
+ function stepHtml(i){
+  const s=L.steps[i],S=st(i),done=!!S.d,se=sel[i]||(sel[i]=new Set()),m=msg[i]||'';
+  let h=`<div class="step" data-step="${i}"><h3><span>${pad(i+1)}/${N}</span>${s.t}</h3><div class="tags">${(s.tags||[]).map(t=>`<span>${TOPICS[t][0]}</span>`).join('')}</div><div class="q"><b>Вопрос</b>${s.q}</div>`;
+  if(s.type==='choice')h+=`<div class="opts">${s.opts.map((o,k)=>`<button data-o="${k}" class="${done&&k===s.ans?'ok':S.w.includes(k)?'bad':''}" ${done||S.w.includes(k)?'disabled':''}>${opt(o)[0]}</button>`).join('')}</div>`;
+  else if(s.type==='multi')h+=`<div class="opts multi">${s.opts.map((o,k)=>`<button data-m="${k}" aria-pressed="${done?s.ans.includes(k):se.has(k)}" class="${done&&s.ans.includes(k)?'ok':''}" ${done?'disabled':''}>${opt(o)[0]}</button>`).join('')}</div>${done?'':'<p class="note sm">Можно выбрать несколько вариантов.</p><button class="reveal chk">Проверить</button>'}`;
+  else if(s.type==='input'&&!done)h+=`<div class="inp"><input autocomplete="off" inputmode="text" placeholder="${s.ph||'твой ответ'}" aria-label="Ответ">${s.unit?`<span>${s.unit}</span>`:''}<button class="reveal chk">Проверить</button></div>`;
+  else if((s.type==='rotate'||s.type==='angle')&&!done)h+=`<p class="note sm">${s.type==='rotate'?'Поверни чертёж мышкой или пальцем и нажми кнопку.':'Перетащи оранжевую точку на окружности и нажми кнопку.'}</p><button class="reveal chk">Проверить</button>`;
+  else if(s.type==='pick'&&!done)h+=`<p class="note sm">Нажми на нужную точку прямо на чертеже.</p>`;
+  if(!done&&m)h+=`<div class="fb bad"><b>Не так.</b> ${m}</div>`;
+  if(!done&&S.t>0)h+=`<button class="link give">Показать решение (без балла)</button>`;
+  if(done){const at=answerText(s);
+   h+=`<div class="fb ${S.f?'good':'soso'}">${S.f?'<b>Верно, с первой попытки.</b> +1 балл':S.g?'<b>Решение открыто.</b> Балл за шаг не засчитан':'<b>Верно.</b> Но не с первой попытки — балл не засчитан'}</div>`+
+    `<div class="a"><b class="lbl">Решение${at?` · ответ: ${at}`:''}</b>${s.a}</div><div class="xs">`+
+    (s.obs?`<div class="x obs"><b>Наблюдение</b>${s.obs}</div>`:'')+(s.trap?`<div class="x trap"><b>Ловушка</b>${s.trap}</div>`:'')+(s.move?`<div class="x move"><b>Популярный ход</b>${s.move}</div>`:'')+
+    (s.sim?`<div class="x sim"><b>Похожая задача</b>${s.sim.q}<details><summary>Проверить себя</summary><p>${s.sim.a}</p></details></div>`:'')+'</div>'}
+  return h+'</div>'}
+ function bind(i){
+  const s=L.steps[i],S=st(i),se=sel[i],root=txt.querySelector(`[data-step="${i}"]`);
+  root.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const k=+b.dataset.o;if(k===s.ans)right(i);else{S.w.push(k);wrong(i,opt(s.opts[k])[1])}});
+  root.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const k=+b.dataset.m;se.has(k)?se.delete(k):se.add(k);b.setAttribute('aria-pressed',se.has(k))});
+  const chk=root.querySelector('.chk'),inp=root.querySelector('input'),give=root.querySelector('.give');
+  if(give)give.onclick=()=>giveUp(i);
+  if(chk)chk.onclick=()=>{
+   if(s.type==='multi'){const a=[...se].sort().join(),b=[...s.ans].sort().join();a===b?right(i):wrong(i,se.size?'':'Выбери хотя бы один вариант.')}
+   else if(s.type==='input'){const v=inp.value;if(!v.trim())return;if(isNaN(num(v))){msg[i]='Не могу прочитать ответ. Введи число, дробь (3/4) или отношение (2:1).';render(i);return}same(v,s.ans)?right(i):wrong(i)}
+   else if(s.type==='rotate')fig.checkRot(s.rot)?right(i):wrong(i,s.hint||'Пока не тот ракурс. Крути дальше.');
+   else if(s.type==='angle'){const a=fig.angle(),ok=s.ans.some(t=>{const d=Math.abs(((a-t)%360+540)%360-180);return d<=(s.tol||4)});ok?right(i):wrong(i)}};
+  if(inp)inp.onkeydown=e=>{if(e.key==='Enter')chk.click()}}
+ function render(focus){
+  drawFig();drawCtl();
+  const b=B();
+  $('dots').innerHTML=L.steps.map((t,i)=>{const T=st(i);return`<button aria-label="Шаг ${i+1}: ${t.t}" class="${!allMode&&b.includes(i)?'on':''} ${T.d?(T.f?'done':'half'):''}" data-i="${i}">${pad(i+1)}</button>`}).join('');
+  $('bar').style.width=(my.done||0)/N*100+'%';
+  $('prog').textContent=`пройдено шагов: ${my.done||0} из ${N} · с первой попытки: ${my.first||0}`;
+  if(allMode)txt.innerHTML=`<div class="step"><h3>Весь чертёж</h3><p>${L.allText||'Все построения разбора на одном чертеже.'}</p></div>`;
+  else{txt.innerHTML=(b.length>1?`<p class="blk">К этому чертежу ${b.length} вопрос${b.length<5?'а':'ов'} подряд: шаги ${pad(b[0]+1)}–${pad(b[b.length-1]+1)}. Чертёж сменится на следующем блоке.</p>`:'')+b.map(stepHtml).join('');b.forEach(bind);
+   if(focus!==undefined){const el=txt.querySelector(`[data-step="${focus}"] input`);if(el)el.focus()}}
+  $('prev').disabled=!allMode&&cb===0;$('next').disabled=!allMode&&cb===blocks.length-1;
+  $('prev').textContent=cb>0&&!allMode?`← Шаг ${pad(blocks[cb-1][0]+1)}`:'← Назад';
+  $('next').textContent=cb<blocks.length-1&&!allMode?`Шаг ${pad(blocks[cb+1][0]+1)} →`:'Далее →';
+  result()}
+ function result(){
+  const d=my.done||0,f=my.first||0,weak=[];
+  for(const t in my.topics||{}){const o=my.topics[t];if(o.d&&o.f<o.d)weak.push(t)}
+  let h=`<div class="score"><div><b>${f}</b><span>из ${N} · с первой попытки</span></div><div><b>${d}</b><span>из ${N} · шагов пройдено</span></div></div>`;
+  if(d<N)h+=`<p>Пройди все шаги — здесь появится разбор по темам: что усвоено, а что стоит повторить.</p>`;
+  else{const r=f/N;h+=`<p><b>${r>=.85?'Отлично: тема усвоена.':r>=.6?'Хорошо, но есть что повторить.':'Тему стоит разобрать ещё раз.'}</b> ${weak.length?'Ошибки были в шагах по темам:':'Ошибок не было ни в одной теме.'}</p>`+
+   (weak.length?`<ul>${weak.map(t=>`<li>${TOPICS[t][0]}</li>`).join('')}</ul>`:'')}
+  h+=`<div class="nav"><button id="again">Пройти заново</button></div>`;
+  $('res').innerHTML=h;
+  $('again').onclick=()=>{if(confirm('Сбросить ответы и баллы этого разбора?')){my.st=[];save();go(0);scrollTo({top:0})}}}
+ const go=(i,scroll)=>{allMode=false;i=Math.max(0,Math.min(N-1,i));cb=blockOf(i);history.replaceState(null,'','#'+(i+1));render();
+  if(scroll&&i!==first()){const el=txt.querySelector(`[data-step="${i}"]`);if(el)el.scrollIntoView({block:'nearest'})}};
+ $('prev').onclick=()=>go(allMode?N-1:blocks[cb-1][0]);$('next').onclick=()=>go(allMode?0:blocks[cb+1][0]);
+ $('all').onclick=()=>{allMode=true;render()};
+ $('dots').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i,true)};
+ document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,summary'))return;if(e.key==='ArrowRight'&&cb<blocks.length-1)go(blocks[cb+1][0]);else if(e.key==='ArrowLeft'&&cb>0)go(blocks[cb-1][0])});
+ addEventListener('hashchange',()=>{const n=parseInt(location.hash.slice(1));if(n&&!B().includes(n-1))go(n-1,true)});
+ /* указатель: вращение, перетаскивание, выбор точки */
+ let dn=null;
+ const pt=e=>{const r=svg.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H,cx:e.clientX,cy:e.clientY}};
+ svg.addEventListener('pointerdown',e=>{dn={x:e.clientX,y:e.clientY};try{svg.setPointerCapture(e.pointerId)}catch(_){}svg.classList.add('drag');$('spin').setAttribute('aria-pressed',false);if(fig.down(pt(e)))redraw()});
+ svg.addEventListener('pointermove',e=>{if(dn&&fig.move(pt(e),svg.clientWidth))redraw()});
+ const end=e=>{if(!dn)return;svg.classList.remove('drag');fig.up();
+  const moved=Math.hypot(e.clientX-dn.x,e.clientY-dn.y)>6;dn=null;
+  const cur=first(),s=L.steps[cur];if(!moved&&!allMode&&s.type==='pick'&&!st(cur).d){const el=document.elementFromPoint(e.clientX,e.clientY),gk=el&&el.closest('[data-k]');
+   if(gk){const k=gk.dataset.k;k===s.ans?right(cur):wrong(cur,(s.why&&s.why[k])||'')}}};
+ svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+ $('reset').onclick=()=>{$('spin').setAttribute('aria-pressed',false);fig.reset&&fig.reset(drawFig)};
+ $('spin').onclick=()=>{const on=!fig.spinning();$('spin').setAttribute('aria-pressed',on);fig.spin(on,drawFig)};
+ save();render();
+}
+})(typeof globalThis!=='undefined'?globalThis:window);

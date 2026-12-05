@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Физика, 10 класс: итоги I полугодия</title>
+<meta name="description" content="Курс самопроверки по физике: шесть больших задач по механике с пошаговым разбором.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 3 27h26z' fill='none' stroke='%231d2bd8' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M9 19h14' stroke='%23e2461b' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../lib/course/engine.css?v=4">
+</head><body>
+<div class="band">
+<div class="crumbs"><a href="../../">LX</a> / physics / 10-1</div>
+<h1>Физика, 10 класс: итоги I полугодия</h1>
+<div class="chips"><span class="chip">Механика</span><span class="chip">6 больших задач</span><span class="chip">22 темы</span><span class="chip">Баллы, повторение ошибок, итоговый тест</span></div>
+<div class="text">
+<p>Это курс повторения и самопроверки по механике. В нём шесть больших задач, и каждая разобрана по шагам. На каждом шаге сначала отвечаешь сама: выбираешь вариант, вводишь число, двигаешь ползунок или запускаешь движение на чертеже. Потом открываются решение, наблюдение, типичная ловушка, популярный ход и похожая задача с проверкой.</p>
+<div class="ask"><b>Как проходить.</b> Одна задача занимает 30–40 минут: короткая разминка, потом шаги. За шаг даётся до 3 баллов; подсказка или неверная попытка снимают по одному, а кнопка «Теория» бесплатна. Шаги с ошибками попадают в «Работу над ошибками» и возвращаются через день, три дня и неделю. В конце пройди итоговый тест. Конспект каждой задачи можно распечатать.</div>
+</div>
+
+<h2><span class="n">01</span>Твой результат</h2>
+<div class="score" id="score"></div>
+<div class="bar"><span id="bar"></span></div>
+
+<h2><span class="n">02</span>Задачи</h2>
+<div class="cards" id="cards"></div>
+
+<h2><span class="n">03</span>Повторение и проверка</h2>
+<div class="cards" id="extra"></div>
+
+<h2><span class="n">04</span>Карта тем</h2>
+<p class="note text">Ускорение свободного падения во всех задачах g = 10 м/с². Каждая тема проверяется в одном или нескольких шагах. Статус считается по твоим ответам: «усвоено» — все шаги по теме решены без подсказок и ошибок, «повторить» — были подсказки или ошибки.</p>
+<div class="tw"><table class="tm" id="tm"></table></div>
+
+<h2><span class="n">05</span>Что повторить</h2>
+<div class="text" id="todo"></div>
+
+<div class="text">
+<h2><span class="n">06</span>О курсе</h2>
+<p class="note">Темы собраны по программе учебника Мякишева для первого полугодия: кинематика, динамика, законы сохранения, статика. Если какую-то тему в школе ещё не проходили, её шаги можно пропустить. Во всех задачах g = 10 м/с², числовой ответ вводится без единиц или с ними. Прогресс хранится только в этом браузере.</p>
+<div class="nav"><button id="wipe">Сбросить весь прогресс</button></div>
+</div>
+<footer><span>LX · physics / 10-1</span><span>подготовка к итогам I полугодия, 10 класс</span></footer>
+</div>
+<script src="../../lib/course/engine.js?v=4"></script><script src="course.js?v=4"></script>
+<script>
+{
+/* тема → разборы, где она проверяется (сверяется скриптом lint.js) */
+const MAP=/*MAP*/{"k1": ["1"], "d1": ["3", "4", "6"], "c1": ["5"], "s1": ["6"], "k2": ["1", "2"], "d2": ["3", "4"], "c2": ["5"], "s2": ["6"], "k3": ["1", "2", "4"], "d3": ["4"], "c3": ["5"], "k4": ["1"], "d4": ["3", "4", "5", "6"], "c4": ["5"], "k5": ["2"], "d5": ["4"], "c5": ["5"], "k6": ["2"], "d6": ["4"], "k7": ["3"], "d7": ["3"], "d8": ["3"]}/*END*/;
+const STEPS={"1": 14, "2": 14, "3": 14, "4": 14, "5": 14, "6": 14};
+const DESC={'1':'Автомобиль и мотоцикл: кто кого догонит, графики скорости и координаты, торможение.','2':'Мяч, брошенный под углом: время, высота, дальность, лучший угол. Камень, падающий с высоты.','3':'Автомобиль на повороте и на мосту, вес и перегрузка, спутник и первая космическая скорость.','4':'Брусок на наклонной плоскости: все силы, трение, ускорение, груз на нити через блок, пружина.','5':'Санки съезжают с горки и сталкиваются: энергия, импульс, потери при ударе, работа трения.','6':'Балка на двух опорах и лестница у стены: моменты сил, реакции опор, трение.'};
+const {TOPICS,LESSONS,KEY,load}=Course,$=id=>document.getElementById(id);
+function render(){
+ const S=load();let d=0,f=0,p=0;
+ const total=LESSONS.reduce((a,l)=>a+(STEPS[l.id]||0),0);
+ $('cards').innerHTML=LESSONS.map(l=>{const s=S[l.id]||{};d+=s.done||0;f+=s.first||0;p+=s.pts||0;const n=STEPS[l.id]||s.n||0,r=s.max?s.pts/s.max:0;
+  const st=!s.done?'<span class="pill">не начато</span>':s.done<n?`<span class="pill y">пройдено ${s.done} из ${n} · ${s.pts||0} б.</span>`:`<span class="pill ${r>=.85?'g':r>=.6?'y':'r'}">${s.pts} из ${s.max} баллов</span>`;
+  return`<a class="card" href="${l.id}/"><div class="k">Задача ${l.id} · ${l.kind}</div><h3>${l.title}</h3><p>${DESC[l.id]}</p><div class="st">${st}</div></a>`}).join('');
+ const dc=Course.dueCount(),t=S.test;
+ $('extra').innerHTML=`<a class="card" href="review/"><div class="k">Повторение</div><h3>Работа над ошибками</h3><p>Похожие задачи по шагам, где была ошибка или подсказка: через день, три дня и неделю.</p><div class="st">${dc.due?`<span class="pill r">пора повторить: ${dc.due}</span>`:dc.all?'<span class="pill g">на сегодня всё повторено</span>':'<span class="pill">пока пусто</span>'}</div></a>`+
+  `<a class="card" href="test/"><div class="k">Репетиция контрольной</div><h3>Итоговый тест</h3><p>Короткие вопросы по всей механике, 20 минут, без подсказок.</p><div class="st">${t&&t.n?`<span class="pill ${t.score/t.n>=.85?'g':t.score/t.n>=.65?'y':'r'}">последний результат: ${t.score} из ${t.n}</span>`:'<span class="pill">не пройден</span>'}</div></a>`;
+ $('score').innerHTML=`<div><b>${p}</b><span>баллов из ${3*total}</span></div><div><b>${d}</b><span>шагов пройдено из ${total}</span></div><div><b>${LESSONS.filter(l=>{const s=S[l.id]||{};return s.done&&s.done>=(STEPS[l.id]||s.n)}).length}</b><span>задач завершено из ${LESSONS.length}</span></div>`;
+ $('bar').style.width=(total?d/total*100:0)+'%';
+ const stat={},weak=[];
+ for(const t in TOPICS){let a={n:0,d:0,f:0};for(const l of LESSONS){const o=((S[l.id]||{}).topics||{})[t];if(o){a.n+=o.n;a.d+=o.d;a.f+=o.f}}stat[t]=a;if(a.d&&a.f<a.d)weak.push(t)}
+ const tw=(t&&t.weak)||[];
+ const row=t=>{const a=stat[t],ls=MAP[t]||[];
+  const pill=!a.d?'<span class="pill">не проверено</span>':a.f<a.d?`<span class="pill r">повторить · ${a.f} из ${a.d}</span>`:a.d<a.n?`<span class="pill y">в процессе · ${a.d} из ${a.n}</span>`:`<span class="pill g">усвоено · ${a.f} из ${a.n}</span>`;
+  return`<tr><td>${TOPICS[t][0]}</td><td>${ls.map(i=>`<a href="${i}/">задача ${i}</a>`).join('')}</td><td>${pill}${tw.includes(t)?' <span class="pill r">ошибка в тесте</span>':''}</td></tr>`};
+ const sec=(k,name)=>`<tr><th colspan="3">${name}</th></tr>`+Object.keys(TOPICS).filter(t=>TOPICS[t][1]===k).map(row).join('');
+ $('tm').innerHTML='<tr><th>Тема</th><th>Где проверяется</th><th>Статус</th></tr>'+sec('k','Кинематика')+sec('d','Динамика')+sec('c','Законы сохранения')+sec('s','Статика');
+ const allWeak=[...new Set([...weak,...tw])];
+ $('todo').innerHTML=!d&&!tw.length?'<p>Пока нет данных. Начни с задачи 1 — после первых ответов здесь появится список тем, к которым стоит вернуться.</p>':
+  allWeak.length?`<p>В этих темах были ошибки или подсказки. Открой шаги с жёлтой отметкой, загляни в «Теорию» и реши задачи из <a href="review/">работы над ошибками</a>:</p><ul>${allWeak.map(t=>`<li>${TOPICS[t][0]} — ${(MAP[t]||[]).map(i=>`<a href="${i}/">задача ${i}</a>`).join(', ')}</li>`).join('')}</ul>`:
+  '<p>Ошибок пока нет ни в одной проверенной теме. Так держать.</p>';
+}
+$('wipe').onclick=()=>{if(confirm('Удалить все ответы и баллы курса в этом браузере?')){try{localStorage.removeItem(KEY)}catch(e){}render()}};
+addEventListener('pageshow',render);render();
+}
+</script>
+</body></html>

@@ -131,3 +131,7 @@ table.tm td a{margin-right:8px;font:500 13px "JetBrains Mono",monospace}
  #sheet ul,#sheet ol{margin:2pt 0;padding-left:16pt}#sheet li{margin:1pt 0}#sheet p{margin:2pt 0}
 }
 table.tm td a{white-space:nowrap;display:inline-block}
+.slider #play{width:36px;height:36px;border-radius:50%;border:1px solid var(--hi);background:var(--hi);color:#fff;font-size:13px;cursor:pointer;flex:none}
+/* пункты задачи: а), б), в) */
+@counter-style ru-alpha{system:alphabetic;symbols:"а" "б" "в" "г" "д" "е" "ж" "з" "и" "к";suffix:") "}
+.task ol,#sheet ol{list-style:ru-alpha}

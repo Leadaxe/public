@@ -175,8 +175,8 @@ const all3=Object.values(V),mid=V.G; /* центр вращения — точк
 let SC=1,CX=0,CY=0;
 function proj(p){const q=sub(p,mid),c=Math.cos(yaw),s=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
  const x1=q[0]*c-q[1]*s,y1=q[0]*s+q[1]*c,z2=y1*sp+q[2]*cp;return[CX+x1*SC,CY-z2*SC]}
-{const ps=all3.map(proj),xs=ps.map(p=>p[0]),ys=ps.map(p=>p[1]),w=Math.max(...xs)-Math.min(...xs),h=Math.max(...ys)-Math.min(...ys);
- SC=Math.min(560/w,370/h);CX=320-(Math.max(...xs)+Math.min(...xs))/2*SC;CY=225-(Math.max(...ys)+Math.min(...ys))/2*SC}
+/* G — в центре холста; масштаб подбирается так, чтобы в исходном ракурсе всё влезло */
+{const ps=all3.map(proj);SC=Math.min(295/Math.max(...ps.map(p=>Math.abs(p[0]))),200/Math.max(...ps.map(p=>Math.abs(p[1]))));CX=320;CY=220}
 const viewer=()=>[-Math.cos(pitch)*Math.sin(yaw),-Math.cos(pitch)*Math.cos(yaw),Math.sin(pitch)];
 
 /* ---------- состояние ---------- */

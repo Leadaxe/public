@@ -48,7 +48,8 @@ const LESSONS=[
  {id:'2',title:'Тетраэдр: параллельность и скрещивающиеся прямые',kind:'Геометрия'},
  {id:'3',title:'Перпендикулярность: три перпендикуляра, углы и расстояния',kind:'Геометрия'},
  {id:'4',title:'Корни, степени и уравнение с параметром',kind:'Алгебра'},
- {id:'5',title:'Тригонометрия: окружность, формулы, уравнение',kind:'Алгебра'}
+ {id:'5',title:'Тригонометрия: окружность, формулы, уравнение',kind:'Алгебра'},
+ {id:'6',title:'Пирамида: сечение, параллельное диагонали основания',kind:'Геометрия'}
 ];
 const KEY='lx-math-10-1';
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){return{}}};
@@ -230,7 +231,7 @@ function boot(L){
  <h2><span class="n">03</span>Итог</h2>
  <div id="res"></div>
  ${L.outro?`<h2><span class="n">04</span>Что запомнить</h2>${L.outro}`:''}
- <div class="pager">${prevL?`<a href="../${prevL.id}/">← ${prevL.id}. ${prevL.title}</a>`:'<a href="../">← К оглавлению курса</a>'}<a href="../">Оглавление</a>${nextL?`<a href="../${nextL.id}/">${nextL.id}. ${nextL.title} →</a>`:'<a href="../../pyramid/">Пирамида: сечение →</a>'}</div>
+ <div class="pager">${prevL?`<a href="../${prevL.id}/">← ${prevL.id}. ${prevL.title}</a>`:'<a href="../">← К оглавлению курса</a>'}<a href="../">Оглавление</a>${nextL?`<a href="../${nextL.id}/">${nextL.id}. ${nextL.title} →</a>`:'<a href="../">К оглавлению курса →</a>'}</div>
  </div>
  <footer><span>LX · math / 10-1 / ${L.id}</span><span>подготовка к итогам I полугодия, 10 класс</span></footer>
 </div>`);

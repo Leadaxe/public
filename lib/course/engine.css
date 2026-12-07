@@ -135,3 +135,15 @@ table.tm td a{white-space:nowrap;display:inline-block}
 /* пункты задачи: а), б), в) */
 @counter-style ru-alpha{system:alphabetic;symbols:"а" "б" "в" "г" "д" "е" "ж" "з" "и" "к";suffix:") "}
 .task ol,#sheet ol{list-style:ru-alpha}
+/* олимпиадный бонус */
+.medal{display:flex;gap:16px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px 20px;margin:18px 0}
+.medal .star{font:500 44px/1 Spectral,serif;color:var(--mute);flex:none}
+.medal b{display:block;font:700 24px/1.2 Spectral,serif}.medal span{font:500 12px "JetBrains Mono",monospace;color:var(--mute)}.medal p{margin:8px 0 0}
+.medal.gold{border:2px solid #d9a441;background:linear-gradient(135deg,light-dark(#fff8e1,#2a2210),var(--panel) 70%)}.medal.gold .star{color:#d9a441}
+.prt.ok{border-left:3px solid var(--grn)}.prt .got{font:500 18px "JetBrains Mono",monospace;color:var(--grn)}.prt .inp span{font:500 18px "JetBrains Mono",monospace}
+.hh{font:500 19px Inter,sans-serif;margin:22px 0 4px}.hint{border-left:3px solid var(--brn);padding:4px 0 4px 14px;margin:12px 0}
+.hint b{display:block;font:500 12px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--brn)}
+.chk{list-style:none;padding:0;margin:8px 0 0}.chk li{margin:6px 0}.chk input{margin-right:8px}
+.bn{border:1px solid #d9a441;border-radius:12px;padding:12px 16px}
+.card.bonus{border-color:#d9a441}.pill.gold{border-color:#d9a441;color:light-dark(#8a6100,#e9bd5b);background:light-dark(#fff8e1,#2a2210)}
+.rt{min-height:44px;min-width:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 18px "JetBrains Mono",monospace;cursor:pointer}

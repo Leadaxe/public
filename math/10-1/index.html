@@ -6,7 +6,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 3 27h26z' fill='none' stroke='%231d2bd8' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M9 19h14' stroke='%23e2461b' stroke-width='2.5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../lib/course/engine.css?v=5">
+<link rel="stylesheet" href="../../lib/course/engine.css?v=7">
 </head><body>
 <div class="band">
 <div class="crumbs"><a href="../../">LX</a> / math / 10-1</div>
@@ -24,24 +24,28 @@
 <h2><span class="n">02</span>Задачи</h2>
 <div class="cards" id="cards"></div>
 
-<h2><span class="n">03</span>Повторение и проверка</h2>
+<h2><span class="n">03</span>Олимпиадные задачи</h2>
+<p class="note text">Их лучше решать после разбора. В них нет шагов: решаешь сама на бумаге и вписываешь ответы. Баллы курса они не меняют — у них своя отметка.</p>
+<div class="cards" id="bonus"></div>
+
+<h2><span class="n">04</span>Повторение и проверка</h2>
 <div class="cards" id="extra"></div>
 
-<h2><span class="n">04</span>Карта тем</h2>
+<h2><span class="n">05</span>Карта тем</h2>
 <p class="note text">Каждая тема проверяется в одном или нескольких шагах. Статус считается по твоим ответам: «усвоено» — все шаги по теме решены без подсказок и ошибок, «повторить» — были подсказки или ошибки.</p>
 <div class="tw"><table class="tm" id="tm"></table></div>
 
-<h2><span class="n">05</span>Что повторить</h2>
+<h2><span class="n">06</span>Что повторить</h2>
 <div class="text" id="todo"></div>
 
 <div class="text">
-<h2><span class="n">06</span>О курсе</h2>
+<h2><span class="n">07</span>О курсе</h2>
 <p class="note">Геометрия собрана по программе учебника Атанасяна: аксиомы, параллельность, тетраэдр и параллелепипед, сечения, перпендикулярность. По алгебре взято объединение тем основных учебников: корни и степени, функции, иррациональные уравнения, тригонометрия. Если какую-то тему в школе ещё не проходили, её шаги можно пропустить. Прогресс хранится только в этом браузере.</p>
 <div class="nav"><button id="wipe">Сбросить весь прогресс</button></div>
 </div>
 <footer><span>LX · math / 10-1</span><span>подготовка к итогам I полугодия, 10 класс</span></footer>
 </div>
-<script src="../../lib/course/engine.js?v=5"></script><script src="course.js?v=5"></script>
+<script src="../../lib/course/engine.js?v=7"></script><script src="course.js?v=7"></script>
 <script>
 {
 /* тема → разборы, где она проверяется (сверяется скриптом lint.js) */
@@ -55,6 +59,9 @@ function render(){
  $('cards').innerHTML=LESSONS.map(l=>{const s=S[l.id]||{};d+=s.done||0;f+=s.first||0;p+=s.pts||0;const n=STEPS[l.id]||s.n||0,r=s.max?s.pts/s.max:0;
   const st=!s.done?'<span class="pill">не начато</span>':s.done<n?`<span class="pill y">пройдено ${s.done} из ${n} · ${s.pts||0} б.</span>`:`<span class="pill ${r>=.85?'g':r>=.6?'y':'r'}">${s.pts} из ${s.max} баллов</span>`;
   return`<a class="card" href="${l.id}/"><div class="k">Задача ${l.id} · ${l.kind}</div><h3>${l.title}</h3><p>${DESC[l.id]}</p><div class="st">${st}</div></a>`}).join('');
+ $('bonus').innerHTML=(Course.CFG.bonus||[]).map(b=>{const o=(S.bonus||{})[b.id],m=o&&o.v===b.v?o:null,ls=S[b.after]||{},open=ls.done&&ls.done>=(STEPS[b.after]||ls.n);
+  const st=m&&m.t&&!m.h&&!m.g?'<span class="pill gold">★ решена самостоятельно</span>':m&&m.t&&!m.g?`<span class="pill g">решена · подсказок: ${m.h}</span>`:m&&m.g?'<span class="pill y">разобрана с решением</span>':m&&(m.tries||m.h)?'<span class="pill y">в работе</span>':open?'<span class="pill g">открыта</span>':`<span class="pill">лучше после задачи ${b.after}</span>`;
+  return`<a class="card bonus" href="${b.id}/"><div class="k">Бонус к задаче ${b.after} · олимпиадная</div><h3>${b.title}</h3><p>${b.desc}</p><div class="st">${st}</div></a>`}).join('');
  const dc=Course.dueCount(),t=S.test;
  $('extra').innerHTML=`<a class="card" href="review/"><div class="k">Повторение</div><h3>Работа над ошибками</h3><p>Похожие задачи по шагам, где была ошибка или подсказка: через день, три дня и неделю.</p><div class="st">${dc.due?`<span class="pill r">пора повторить: ${dc.due}</span>`:dc.all?'<span class="pill g">на сегодня всё повторено</span>':'<span class="pill">пока пусто</span>'}</div></a>`+
   `<a class="card" href="test/"><div class="k">Репетиция контрольной</div><h3>Итоговый тест</h3><p>22 коротких вопроса по всем темам, 20 минут, без подсказок.</p><div class="st">${t&&t.n?`<span class="pill ${t.score/t.n>=.85?'g':t.score/t.n>=.65?'y':'r'}">последний результат: ${t.score} из ${t.n}</span>`:'<span class="pill">не пройден</span>'}</div></a>`;

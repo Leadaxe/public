@@ -9,3 +9,4 @@ Pages carry `noindex` tags; the sources live elsewhere and are copied here by a 
 - `physics/10-1/` — такой же курс по физике (механика), устроен так же.
 - `lib/course/` — общий движок курсов: `engine.js`, `engine.css`.
 - `math/pyramid/` — перенаправление на `math/10-1/6/` (разбор пирамиды теперь шестая задача курса).
+- `geo/countries/` — игра «Страны и столицы» (195 стран, карта, фото столиц, факты): `index.html`, `app.js`, `app.css`, данные `data.js`, контуры `map.js`, фото `img.js`, тексты `facts/*.js`; устройство и источники — в `geo/countries/PROJECT.md`.

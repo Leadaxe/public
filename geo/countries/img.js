@@ -1,4 +1,4 @@
-/* Фото столиц: Викисклад (Wikimedia Commons). Картинки загружаются с серверов Викимедиа; автор и лицензия показаны под каждым фото. [адрес, автор, лицензия, страница файла] */
+/* Фото столиц: Викисклад (Wikimedia Commons). Картинки загружаются с серверов Викимедиа; автор и лицензия на странице не показываются (решение владельца), но сохранены здесь. [адрес, автор, лицензия, страница файла] */
 GEO.img={"VA":["https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/0_Basilique_Saint-Pierre_-_Rome_%281%29.JPG/960px-0_Basilique_Saint-Pierre_-_Rome_%281%29.JPG","Jean-Pol GRANDMONT","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:0_Basilique_Saint-Pierre_-_Rome_(1).JPG"],
 "SI":["https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/2021-07-28_Ljubljana-0881.jpg/960px-2021-07-28_Ljubljana-0881.jpg","Sieglinde Hankele","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:2021-07-28_Ljubljana-0881.jpg"],
 "GR":["https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Akropolis_2015.jpg/960px-Akropolis_2015.jpg","Thomas Wolf, www.foto-tw.de","CC BY-SA 3.0 de","https://commons.wikimedia.org/wiki/File:Akropolis_2015.jpg"],

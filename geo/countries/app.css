@@ -103,4 +103,3 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 .mapbox.globe{height:min(72vh,100vw - 28px);background:var(--bg);border:0}.mapbox.globe canvas{width:100%;height:100%;display:block;touch-action:none}
 a.mapbox.mini{display:block}.gbadge{position:absolute;left:8px;bottom:8px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600}
-.crl{display:grid;gap:6px;font-size:13px;color:var(--mute)}.crl .cr{display:inline;margin:0;padding:0}.about a{color:var(--acc)}

@@ -137,7 +137,6 @@ function globe(id0){
 function photo(id,cls){const im=G.img&&G.img[id],f=F(id);const fb=`<div class="ph-fb">${f.sym||flag(id)}</div>`;
  if(!im)return`<div class="ph ${cls||''}">${fb}</div>`;
  return`<div class="ph ${cls||''}">${fb}<img src="${esc(im[0])}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div>`}
-const credit=id=>{const im=G.img&&G.img[id];return im?`<a class="cr" href="${esc(im[3])}" target="_blank" rel="noopener noreferrer">Фото: ${esc(im[1]||'Викисклад')}${im[2]?' · '+esc(im[2]):''}</a>`:''};
 
 /* ---------- экраны ---------- */
 let cleanup=null;
@@ -162,7 +161,7 @@ function home(){
  <a href="#globe"><span class="em">🌍</span><b>Глобус</b><span>Крути и находи страны на шаре</span></a></div>
  <details class="about"><summary>О материале</summary>
  <p>В списке 193 государства — члена ООН, а также Ватикан и Палестина. Названия даны как в российских школьных атласах (Белоруссия, Молдавия, Киргизия, Туркмения). У стран, где со столицей не всё однозначно, в карточке есть пояснение.</p>
- <p>Границы на карте — по открытому набору Natural Earth; спорные территории показаны серым и в игре не участвуют. Список стран, столицы и координаты сверены с Викиданными. Фото столиц загружаются с Викисклада; <a href="#credits">авторы и лицензии фото</a> собраны в одном списке.</p>
+ <p>Границы на карте — по открытому набору Natural Earth; спорные территории показаны серым и в игре не участвуют. Список стран, столицы и координаты сверены с Викиданными. Фото столиц загружаются с Викисклада;</p>
  <p>Прогресс хранится только в этом браузере. <button class="lnk" data-act="wipe">Сбросить прогресс игры</button></p></details>`,'home')}
 
 function contScreen(cid){const c=CONT[cid];if(!c)return go('#');
@@ -311,7 +310,6 @@ function route(){
  if(p[0]==='atlas')return atlas();
  if(p[0]==='mapfree')return mapFree();
  if(p[0]==='globe')return globe(p[1]);
- if(p[0]==='credits')return show(top('Авторы фото','back')+`<p class="empty">Фото столиц — с Викисклада.</p><div class="crl">${G.list.map(e=>`<div><b>${esc(e.c)}</b> ${credit(e.id)}</div>`).join('')}</div>`,'credits');
  home()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
  if(a==='snd'){S.snd=S.snd?0:1;save();document.querySelectorAll('.snd').forEach(x=>x.textContent=S.snd?'🔊':'🔇');if(S.snd)beep(true)}

@@ -83,7 +83,7 @@ function rings(){if(RINGS)return RINGS;const D=Math.PI/180;
  return RINGS={c,t:G.terr.map(x=>parse(x[1]))}}
 function globe(id0){
  const D=Math.PI/180,R0=rings();let sel=C[id0]?id0:null;
- show(top('🌍 Глобус','back')+`<div id="gb" class="mapbox globe"><canvas></canvas><div class="zoom"><button data-z="1.5" aria-label="Приблизить">+</button><button data-z="0.667" aria-label="Отдалить">−</button></div></div><div id="fi" class="finfo">Крути глобус пальцем, приближай двумя. Нажми на страну.</div>`,'globe');
+ show(top('🌍 Глобус','back')+`<div id="gb" class="mapbox gl3d"><canvas></canvas><div class="zoom"><button data-z="1.5" aria-label="Приблизить">+</button><button data-z="0.667" aria-label="Отдалить">−</button></div></div><div id="fi" class="finfo">Крути глобус пальцем, приближай двумя. Нажми на страну.</div>`,'gscreen');
  const box=document.getElementById('gb'),cv=box.querySelector('canvas'),ctx=cv.getContext('2d'),fi=document.getElementById('fi');
  const col=v=>{const i=document.createElement('i');i.style.color=`var(${v})`;app.appendChild(i);const c=getComputedStyle(i).color;i.remove();return c};
  const K={sea:col('--sea'),land:col('--land'),hi:col('--hi'),line:col('--line'),ink:col('--ink'),bg:col('--bg')};

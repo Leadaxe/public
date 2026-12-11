@@ -74,6 +74,65 @@ function GeoMap(host,view,opt){
   setRing(id){ring=id&&tiny(id)?id:null;drawMarks()},reset(){setView(base.slice())},
   focus(id){const bb=G.bb[id];if(!bb)return;const w=(bb[2]-bb[0])*100*k,h=(bb[3]-bb[1])*100;if(w>base[2]*.9||h>base[3]*.9)return;}}}
 
+/* ---------- глобус ---------- */
+let RINGS=null;
+function rings(){if(RINGS)return RINGS;const D=Math.PI/180;
+ const parse=d=>d.split('M').slice(1).map(seg=>{const n=seg.match(/-?\d+/g).map(Number);let x=n[0],y=n[1];const pts=[[x/100,-y/100]];for(let i=2;i+1<n.length;i+=2){x+=n[i];y+=n[i+1];pts.push([x/100,-y/100])}
+  const L=new Float32Array(pts.length),S=new Float32Array(pts.length),K=new Float32Array(pts.length);pts.forEach((q,i)=>{L[i]=q[0]*D;S[i]=Math.sin(q[1]*D);K[i]=Math.cos(q[1]*D)});return{pts,L,S,K}});
+ const c={};for(const id in G.map){const r=parse(G.map[id]);let b=[999,999,-999,-999];r.forEach(g=>g.pts.forEach(q=>{b=[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[0]),Math.max(b[3],q[1])]}));c[id]={r,b}}
+ return RINGS={c,t:G.terr.map(x=>parse(x[1]))}}
+function globe(id0){
+ const D=Math.PI/180,R0=rings();let sel=C[id0]?id0:null;
+ show(top('🌍 Глобус','back')+`<div id="gb" class="mapbox globe"><canvas></canvas><div class="zoom"><button data-z="1.5" aria-label="Приблизить">+</button><button data-z="0.667" aria-label="Отдалить">−</button></div></div><div id="fi" class="finfo">Крути глобус пальцем, приближай двумя. Нажми на страну.</div>`,'globe');
+ const box=document.getElementById('gb'),cv=box.querySelector('canvas'),ctx=cv.getContext('2d'),fi=document.getElementById('fi');
+ const col=v=>{const i=document.createElement('i');i.style.color=`var(${v})`;app.appendChild(i);const c=getComputedStyle(i).color;i.remove();return c};
+ const K={sea:col('--sea'),land:col('--land'),hi:col('--hi'),line:col('--line'),ink:col('--ink'),bg:col('--bg')};
+ let l0=20*D,p0=25*D,zm=1,W=0,H=0,R=0,raf=0,dead=false;
+ const size=()=>{const r=box.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2.5);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);ask()};
+ const ask=()=>{if(!raf&&!dead)raf=requestAnimationFrame(()=>{raf=0;draw()})};
+ const proj=(lon,lat)=>{const dl=lon*D-l0,cp=Math.cos(lat*D),sp=Math.sin(lat*D),s0=Math.sin(p0),c0=Math.cos(p0),cd=Math.cos(dl);return[W/2+R*cp*Math.sin(dl),H/2-R*(c0*sp-s0*cp*cd),s0*sp+c0*cp*cd]};
+ function trace(g,s0,c0){const n=g.L.length;let vis=false,st=true;
+  for(let i=0;i<n;i++){const dl=g.L[i]-l0,cd=Math.cos(dl),z=s0*g.S[i]+c0*g.K[i]*cd;let x=g.K[i]*Math.sin(dl),y=c0*g.S[i]-s0*g.K[i]*cd;
+   if(z<0){const m=Math.hypot(x,y)||1;x/=m;y/=m}else vis=true;
+   if(st){ctx.moveTo(W/2+R*x,H/2-R*y);st=false}else ctx.lineTo(W/2+R*x,H/2-R*y)}
+  ctx.closePath();return vis}
+ function shape(r,fill,s0,c0){ctx.beginPath();let v=false;for(const g of r)if(trace(g,s0,c0))v=true;if(v){ctx.fillStyle=fill;ctx.fill('evenodd');ctx.stroke()}}
+ function draw(){R=Math.min(W,H)/2*.94*zm;const s0=Math.sin(p0),c0=Math.cos(p0);ctx.clearRect(0,0,W,H);
+  const gr=ctx.createRadialGradient(W/2-R*.3,H/2-R*.35,R*.1,W/2,H/2,R);gr.addColorStop(0,K.sea);gr.addColorStop(1,K.line);
+  ctx.save();ctx.beginPath();ctx.arc(W/2,H/2,R,0,7);ctx.fillStyle=gr;ctx.fill();ctx.clip();
+  ctx.lineWidth=.6;ctx.strokeStyle=K.sea;ctx.lineJoin='round';
+  for(const r of R0.t)shape(r,K.line,s0,c0);
+  for(const id in R0.c)if(id!==sel)shape(R0.c[id].r,K.land,s0,c0);
+  if(sel&&R0.c[sel])shape(R0.c[sel].r,K.hi,s0,c0);
+  ctx.restore();
+  if(sel&&C[sel].ll){const q=proj(C[sel].ll[0],C[sel].ll[1]),b=R0.c[sel]&&R0.c[sel].b,sm=!b||Math.max(b[2]-b[0],b[3]-b[1])*D*R<22;
+   if(q[2]>0&&sm){ctx.beginPath();ctx.arc(q[0],q[1],5,0,7);ctx.fillStyle=K.hi;ctx.fill();ctx.beginPath();ctx.arc(q[0],q[1],13,0,7);ctx.lineWidth=3;ctx.strokeStyle=K.hi;ctx.stroke()}}}
+ const inRing=(pts,x,y)=>{let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+ function pick(px,py){const x=(px-W/2)/R,y=-(py-H/2)/R,q=x*x+y*y;if(q>1)return null;const z=Math.sqrt(1-q),s0=Math.sin(p0),c0=Math.cos(p0);
+  const lat=Math.asin(z*s0+y*c0)/D;let lon=(l0+Math.atan2(x,z*c0-y*s0))/D;lon=((lon+540)%360)-180;
+  let best=null,bd=18;for(const id of G.small){if(!C[id].ll)continue;const p=proj(C[id].ll[0],C[id].ll[1]);if(p[2]<=0)continue;const d=Math.hypot(p[0]-px,p[1]-py);if(d<bd){bd=d;best=id}}
+  if(best)return best;
+  for(const id in R0.c){const o=R0.c[id];for(const L of [lon,lon+360]){if(L<o.b[0]||L>o.b[2]||lat<o.b[1]||lat>o.b[3])continue;let c=false;for(const g of o.r)if(inRing(g.pts,L,lat))c=!c;if(c)return id}}
+  return null}
+ function info(){if(!sel)return;const e=C[sel];fi.innerHTML=`<a href="#card/${sel}"><span class="f">${flag(sel)}</span><span class="n"><b>${esc(e.n)}</b>столица — ${esc(e.c)}</span><span class="go">›</span></a>`}
+ let anim=0;function fly(id,fast){const e=C[id];if(!e.ll)return;const b=R0.c[id]&&R0.c[id].b,span=b?Math.max((b[2]-b[0])*Math.cos(e.ll[1]*D),b[3]-b[1]):1;
+  const cl=b&&span>25?(b[0]+b[2])/2:e.ll[0],cp=b&&span>25?(b[1]+b[3])/2:e.ll[1];
+  const A=[l0,p0,zm],T=[cl*D,Math.max(-70,Math.min(70,cp))*D,fast?zm:Math.max(1,Math.min(1.12,38/Math.max(span,4)))];
+  let dl=T[0]-A[0];dl=((dl+3*Math.PI)%(2*Math.PI))-Math.PI;const t0=performance.now(),dur=fast?450:1100,me=++anim;
+  const step=t=>{if(dead||me!==anim)return;const k=Math.min(1,(t-t0)/dur),e2=1-Math.pow(1-k,3);l0=A[0]+dl*e2;p0=A[1]+(T[1]-A[1])*e2;zm=A[2]+(T[2]-A[2])*e2;draw();if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+ const P=new Map();let moved=0;
+ cv.addEventListener('pointerdown',e=>{anim++;P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===1)moved=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+ cv.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;
+  if(P.size===1){moved+=Math.abs(dx)+Math.abs(dy);if(moved>8){l0-=dx/R;p0=Math.max(-85*D,Math.min(85*D,p0+dy/R));ask()}}
+  else if(P.size===2){const o=[...P.entries()].find(x=>x[0]!==e.pointerId)[1],d0=Math.hypot(p.x-o.x,p.y-o.y),d1=Math.hypot(e.clientX-o.x,e.clientY-o.y);moved+=9;if(d0>0){zm=Math.max(1,Math.min(8,zm*d1/d0));ask()}}
+  p.x=e.clientX;p.y=e.clientY});
+ const up=e=>{const was=P.size;P.delete(e.pointerId);if(was===1&&moved<=8&&e.type==='pointerup'){const r=cv.getBoundingClientRect(),id=pick(e.clientX-r.left,e.clientY-r.top);if(id&&C[id]){sel=id;info();fly(id,true)}}};
+ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ cv.addEventListener('wheel',e=>{e.preventDefault();zm=Math.max(1,Math.min(8,zm*(e.deltaY<0?1.2:.83)));ask()},{passive:false});
+ box.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{anim++;zm=Math.max(1,Math.min(8,zm*+b.dataset.z));ask()});
+ addEventListener('resize',size);cleanup=()=>{dead=true;removeEventListener('resize',size);cancelAnimationFrame(raf)};
+ size();if(sel){l0=(C[sel].ll[0]-70)*D;p0=15*D;info();fly(sel)}}
+
 /* ---------- фото ---------- */
 function photo(id,cls){const im=G.img&&G.img[id],f=F(id);const fb=`<div class="ph-fb">${f.sym||flag(id)}</div>`;
  if(!im)return`<div class="ph ${cls||''}">${fb}</div>`;
@@ -99,10 +158,11 @@ function home(){
  <h2>Ещё</h2>
  <div class="more"><a href="#atlas"><span class="em">📖</span><b>Атлас</b><span>Все страны по алфавиту, поиск</span></a>
  <a href="#exam/world"><span class="em">🏆</span><b>Экзамен: весь мир</b><span>${S.ex.world?`лучший результат ${S.ex.world}%`:'40 вопросов без подсказок'}</span></a>
- <a href="#mapfree"><span class="em">🗺️</span><b>Карта мира</b><span>Нажми на страну — откроется карточка</span></a></div>
+ <a href="#mapfree"><span class="em">🗺️</span><b>Карта мира</b><span>Нажми на страну — откроется карточка</span></a>
+ <a href="#globe"><span class="em">🌍</span><b>Глобус</b><span>Крути и находи страны на шаре</span></a></div>
  <details class="about"><summary>О материале</summary>
  <p>В списке 193 государства — члена ООН, а также Ватикан и Палестина. Названия даны как в российских школьных атласах (Белоруссия, Молдавия, Киргизия, Туркмения). У стран, где со столицей не всё однозначно, в карточке есть пояснение.</p>
- <p>Границы на карте — по открытому набору Natural Earth; спорные территории показаны серым и в игре не участвуют. Список стран, столицы и координаты сверены с Викиданными. Фото столиц загружаются с Викисклада; автор и лицензия подписаны под каждым фото.</p>
+ <p>Границы на карте — по открытому набору Natural Earth; спорные территории показаны серым и в игре не участвуют. Список стран, столицы и координаты сверены с Викиданными. Фото столиц загружаются с Викисклада; <a href="#credits">авторы и лицензии фото</a> собраны в одном списке.</p>
  <p>Прогресс хранится только в этом браузере. <button class="lnk" data-act="wipe">Сбросить прогресс игры</button></p></details>`,'home')}
 
 function contScreen(cid){const c=CONT[cid];if(!c)return go('#');
@@ -120,14 +180,14 @@ function cardHtml(id){const e=C[id],f=F(id);
  <div class="cbody"><div class="ccont">${CONT[LV[e.lv].cont].n} · ${LV[e.lv].n}</div><h2>${esc(e.n)}</h2>
  <div class="ccap"><span>столица</span><b>${esc(e.c)}</b></div>
  ${e.note?`<div class="note">${esc(e.note)}</div>`:''}
- <div class="mapbox mini" data-mini="${id}"></div>
+ <a class="mapbox mini" data-mini="${id}" href="#globe/${id}" aria-label="Показать на глобусе"></a>
  ${f.sym?`<div class="sym">${f.sym}</div>`:''}
  ${f.mn?`<div class="mn"><b>Как запомнить</b>${esc(f.mn)}</div>`:''}
  ${f.cap&&f.cap.length?`<h3>О столице</h3><ul>${f.cap.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
  ${f.land?`<h3>О стране</h3><p>${esc(f.land)}</p>`:''}
  ${f.brands&&f.brands.length?`<h3>Бренды отсюда</h3><div class="brands">${f.brands.map(b=>`<span><b>${esc(b[0])}</b>${esc(b[1])}</span>`).join('')}</div>`:''}
- ${credit(id)}</div></article>`}
-function mini(root){root.querySelectorAll('[data-mini]').forEach(h=>{const id=h.dataset.mini,m=GeoMap(h,VIEW[C[id].lv]);m.setCls(id,'hl');m.setRing(id)})}
+ </div></article>`}
+function mini(root){root.querySelectorAll('[data-mini]').forEach(h=>{const id=h.dataset.mini,m=GeoMap(h,VIEW[C[id].lv]);m.setCls(id,'hl');m.setRing(id);h.insertAdjacentHTML('beforeend','<span class="gbadge">🌍 На глобусе</span>')})}
 function cardsScreen(ids,i,back,title,hashBase){
  i=Math.max(0,Math.min(ids.length-1,i||0));const id=ids[i];S.seen[id]=1;save();
  show(top(title,back)+`<div class="deck">${cardHtml(id)}</div>
@@ -250,6 +310,8 @@ function route(){
  if(p[0]==='exam'){const ids=p[1]==='world'?ALL:CONT[p[1]]?CONT[p[1]].ids:null;if(!ids)return go('#');return play({ids,mode:'exam',n:p[1]==='world'?40:Math.min(20,ids.length),title:'Экзамен: '+(p[1]==='world'?'весь мир':CONT[p[1]].n),back:p[1]==='world'?'#':'#c/'+p[1],exKey:p[1]})}
  if(p[0]==='atlas')return atlas();
  if(p[0]==='mapfree')return mapFree();
+ if(p[0]==='globe')return globe(p[1]);
+ if(p[0]==='credits')return show(top('Авторы фото','back')+`<p class="empty">Фото столиц — с Викисклада.</p><div class="crl">${G.list.map(e=>`<div><b>${esc(e.c)}</b> ${credit(e.id)}</div>`).join('')}</div>`,'credits');
  home()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
  if(a==='snd'){S.snd=S.snd?0:1;save();document.querySelectorAll('.snd').forEach(x=>x.textContent=S.snd?'🔊':'🔇');if(S.snd)beep(true)}
